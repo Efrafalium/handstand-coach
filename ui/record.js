@@ -1,8 +1,9 @@
 // Camera / video recording, live analysis, voice + beeps
+import { pickAthlete } from '../tracking.js';
 import { ENTRY_T, THRESHOLDS, analyseAttempt, frameMetrics, passesLesson } from '../analysis.js';
 import { $, L, MAX_REC_SEC, MAX_SESSION_SEC, S, T, app, backTo, esc, go, lessonAt, render, route, save, t } from './core.js';
-import { DEMO_FULL_LEN, DEMO_PIKE_LEN, demoLandmarks, drawDemoScene } from './demo.js';
-import { WORST, composeSnap, drawLine, drawPose } from './draw.js';
+import { DEMO_FULL_LEN, DEMO_PIKE_LEN, demoLandmarks, demoPasserby, drawDemoScene } from './demo.js';
+import { WORST, composeSnap, drawGhost, drawLine, drawPose } from './draw.js';
 import { markPassed } from './home.js';
 import { getLandmarker, nextTs } from './pose.js';
 import { ring } from './result.js';
@@ -111,12 +112,16 @@ export async function renderRecord() {
   function processFrame(time, override) {
     if (!VW()) return;
     if (cv.width !== VW()) { cv.width = VW(); cv.height = VH(); }
-    const lms = override ?? lm.detectForVideo(vid, nextTs()).landmarks?.[0];
+    const poses = override ? [...(session.demoExtra?.(time) || []), override] : lm.detectForVideo(vid, nextTs()).landmarks || [];
+    const pick = pickAthlete(poses, session.track, time, VW() / VH());
+    session.track = pick.track;
+    const lms = pick.lms;
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (isDemo) drawDemoScene(ctx, cv.width, cv.height, mode);
     const aspect = VW() / VH();
     const m = lms ? frameMetrics(lms, aspect) : null;
     const ok = inPos(m);
+    for (const other of pick.ignored) drawGhost(ctx, other, cv.width, cv.height);
     if (lms) { drawPose(ctx, lms, cv.width, cv.height, ok); if (ok) drawLine(ctx, m, cv.width, cv.height, aspect); }
     if (session.recorder) { // session video: camera frame + skeleton overlay
       const rc = session.recCanvas, rctx = rc.getContext('2d');
@@ -213,6 +218,7 @@ export async function renderRecord() {
   if (isDemo) {
     $('#ph').remove();
     $('#hint').textContent = t('demoHint');
+    session.demoExtra = (time) => demoPasserby(time, mode);
     processFrame(0, demoLandmarks(0, mode)); // first frame as a preview
     session.recording = false;
     await new Promise((res) => { $('#go').onclick = res; });

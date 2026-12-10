@@ -50,3 +50,12 @@ export function drawDemoScene(c, w, h, mode) {
   c.fillStyle = 'rgba(255,255,255,.45)'; c.font = `${Math.round(h / 28)}px system-ui, sans-serif`;
   c.fillText(t('demoCanvas'), w * 0.03, h * 0.9);
 }
+// Someone walks through the picture during the hold (closer to the camera → bigger). The analysis must ignore them.
+export function demoPasserby(time, mode) {
+  if (mode !== 'full' || time < 4.6 || time > 6.6) return [];
+  const x0 = lerp(-0.75, 0.75, (time - 4.6) / 2), step = Math.sin(time * 9) * 0.05, P = {};
+  const swing = { a: step * 2, k: step, e: -step * 0.8, w: -step * 1.6, nose: 0.04 };
+  const arms = { e: -0.15, w: -0.03 }; // arms hanging down while walking
+  for (const k in STAND) P[k] = [x0 + (STAND[k][0] + (swing[k] ?? 0)) * 1.7, 0.5 + (arms[k] ?? STAND[k][1]) * 1.7];
+  return [toLandmarks(P)];
+}

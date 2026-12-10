@@ -14,7 +14,7 @@ export async function getLandmarker() {
   const fileset = await FilesetResolver.forVisionTasks(new URL('./wasm', location.href).href); // self-hosted runtime
   const opts = (delegate) => ({
     baseOptions: { modelAssetPath: MODEL[kind], delegate },
-    runningMode: 'VIDEO', numPoses: 1,
+    runningMode: 'VIDEO', numPoses: 3, // several people may be in the picture; tracking.js keeps the athlete
     minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
   });
   try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts('GPU')); }

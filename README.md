@@ -25,6 +25,7 @@ Live camera recording needs https (or localhost). Filming with the phone's camer
   - `record.js` – camera/video recording and live analysis · `pose.js` – MediaPipe loader · `draw.js` – skeleton, head, fault markings, snapshots
   - `demo.js` – simulated athlete · `video.js` – session video (MediaRecorder + IndexedDB)
   - `result.js` – scores, entry analysis, fault snapshots · `progress.js` · `settings.js`
+- `tracking.js` – athlete lock: the model sees up to 3 people; only the person with the same size (≈ distance to camera) and continuous movement is analysed, passers-by are ignored and drawn as a grey dashed skeleton (`tests/tracking.test.mjs`)
 - `plan.js` – monthly cycle: weeks, exercise library, session builder, timer phases (`tests/plan.test.mjs`)
 - `i18n/*.js` – texts per language (`en.js` is the master; `tests/i18n.test.mjs` checks every language is complete)
 - `analysis.js` – pure analysis functions: per-frame metrics, hold detection, scoring, cues

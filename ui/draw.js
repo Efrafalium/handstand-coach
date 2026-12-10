@@ -18,6 +18,17 @@ export function drawPose(ctx, lms, w, h, inPos) {
     ctx.beginPath(); ctx.arc(lms[i].x * w, lms[i].y * h, ctx.lineWidth * 1.2, 0, Math.PI * 2); ctx.fill();
   }
 }
+// Other people in the picture (ignored by the analysis): thin grey skeleton.
+export function drawGhost(ctx, lms, w, h) {
+  ctx.save();
+  ctx.lineWidth = Math.max(2, w / 300); ctx.strokeStyle = 'rgba(210,210,210,.6)'; ctx.setLineDash([8, 6]);
+  for (const [a, b] of BONES) {
+    if ((lms[a].visibility ?? 1) < 0.3 || (lms[b].visibility ?? 1) < 0.3) continue;
+    ctx.beginPath(); ctx.moveTo(lms[a].x * w, lms[a].y * h); ctx.lineTo(lms[b].x * w, lms[b].y * h); ctx.stroke();
+  }
+  if ((lms[0].visibility ?? 1) >= 0.3) { ctx.beginPath(); ctx.arc(lms[0].x * w, lms[0].y * h, w / 60, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
+}
 // Head: a circle around the visible face points (nose, eyes, ears), joined to the shoulders by a neck.
 export function drawHead(ctx, lms, w, h) {
   const vis = (p) => p && (p.visibility ?? 1) >= 0.3;
