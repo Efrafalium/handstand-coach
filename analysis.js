@@ -91,6 +91,12 @@ export function frameMetrics(lms, aspect = 1) {
 
   const verticalDeg = (Math.atan2(Math.abs(a.x - w.x), Math.abs(w.y - a.y)) * 180) / Math.PI;
 
+  // Entry helpers: how far apart the two feet are (kick-up = legs split; straddle = legs apart in depth).
+  const LA = lms[LM.lAnkle], RA = lms[LM.rAnkle];
+  const bothFeet = (LA?.visibility ?? 1) >= 0.3 && (RA?.visibility ?? 1) >= 0.3;
+  const legSplit = bothFeet ? Math.hypot((LA.x - RA.x) * aspect, LA.y - RA.y) / bodyLen : 0;
+  const legDepth = bothFeet ? (Math.abs((LA.z ?? 0) - (RA.z ?? 0)) * aspect) / bodyLen : 0;
+
   return {
     hipsUp,
     feetUp,
@@ -103,6 +109,11 @@ export function frameMetrics(lms, aspect = 1) {
     hipOverShoulder: ((h.x - s.x) * front) / bodyLen,
     verticalDeg,
     hipX: h.x / bodyLen,
+    legSplit,
+    legDepth,
+    legRatio: dist(h, a) / (dist(s, h) || 1), // apparent leg length vs torso: shrinks when legs straddle sideways
+    onFloor: a.y > w.y - 0.1 * bodyLen, // feet down at hand level
+    hipsStacked: h.y < s.y && Math.abs(h.x - w.x) < 0.1 * bodyLen,
     bodyLen,
     points: { s, e, w, h, k, a },
   };
@@ -208,7 +219,108 @@ export function analyseAttempt(frames, mode = 'full') {
   }
   result.overall = wsum ? Math.round(sum / wsum) : null;
   result.cues = pickCues(result);
+  if (mode === 'full') result.entry = analyseEntry(frames, longest);
   return result;
+}
+
+/* ---------- Entry: how the athlete gets into the handstand ----------
+ * Press to handstand (tuck, straddle, pike): from hands and feet on the floor, lean the shoulders past the hands,
+ * keep the legs compressed to the body until the hips are stacked over the hands, then open the legs. Arms stay
+ * straight and the lift is slow (strength, not momentum). A kick-up swings one leg up with the legs split.
+ * Thresholds are estimates: tune with real videos. */
+export const ENTRY_T = {
+  compression: { tuck: [70, 120], straddle: [95, 140], pike: [90, 135] }, // max hip angle (90th pct.) before the hips are stacked; legs ~horizontal at the stack = 90°
+  tuckKnee: [100, 145],   // tuck: knees must stay bent until stacked
+  lean: [0.12, 0.0],      // shoulders past the hands (away from the feet) / body length, at best during the lift
+  pressArms: [168, 145],  // min elbow angle during the entry
+  control: [1.2, 0.4],    // seconds from feet off the floor to hips stacked (shorter = jumped)
+  kickSplit: 0.3,         // legs split this far at take-off = kick-up
+  tuckKnee0: 115,         // knees bent below this during the lift = tuck
+  straddleRatio: 0.72,    // apparent leg length vs the hold below this = straddle (legs go sideways)
+  straddleDepth: 0.3,
+  lookBackSec: 6,
+};
+export const ENTRY_CHECKS = { compression: 3, lean: 1.5, pressArms: 1.5, control: 1 };
+
+const pct = (arr, q) => {
+  const v = arr.filter((x) => x != null && !Number.isNaN(x)).sort((a, b) => a - b);
+  return v.length ? v[Math.min(v.length - 1, Math.floor(q * v.length))] : null;
+};
+
+/**
+ * Analyse the entry into a hold.
+ * @returns {null | {type:'kick'|'tuck'|'straddle'|'pike', liftT, stackT, checks, measures, overall, cues, worstT}}
+ */
+export function analyseEntry(frames, hold) {
+  if (!hold) return null;
+  const i0 = frames.findIndex((f) => f.t >= hold.start);
+  if (i0 <= 0) return null;
+  // Last moment with the feet on the floor before the hold = take-off.
+  let iFloor = -1;
+  for (let i = i0 - 1; i >= 0 && hold.start - frames[i].t <= ENTRY_T.lookBackSec; i--) {
+    if (frames[i].m?.onFloor) { iFloor = i; break; }
+  }
+  if (iFloor < 0) return null;
+  // The feet can go up before the hips are over the hands (that is exactly the fault), so look for the
+  // stacking moment into the hold too.
+  const after = frames.slice(iFloor + 1).filter((f) => f.m && f.t <= hold.end);
+  if (after.length < 3) return null;
+  const liftT = after[0].t;
+  let iStack = after.findIndex((f) => f.m.hipsStacked);
+  if (iStack <= 0) iStack = after.findIndex((f) => f.t >= hold.start);
+  if (iStack <= 0) return null;
+  const lift = after.slice(0, iStack);
+  const stackT = after[iStack].t;
+  const entry = after.filter((f) => f.t <= Math.max(stackT, hold.start));
+
+  // Kick-up: legs split around take-off.
+  const around = frames.filter((f) => f.m && f.t >= liftT - 0.3 && f.t <= liftT + 0.5);
+  const maxSplit = Math.max(0, ...around.map((f) => f.m.legSplit));
+  const holdRatio = median(hold.frames.map((f) => f.m.legRatio)) || 1;
+  const minKnee = pct(lift.map((f) => f.m.knee), 0.1);
+  const minRatio = pct(lift.map((f) => f.m.legRatio), 0.1) ?? holdRatio;
+  const maxDepth = Math.max(0, ...lift.map((f) => f.m.legDepth));
+  let type;
+  if (maxSplit > ENTRY_T.kickSplit) type = 'kick';
+  else if (minKnee != null && minKnee < ENTRY_T.tuckKnee0) type = 'tuck';
+  else if (maxDepth > ENTRY_T.straddleDepth || minRatio / holdRatio < ENTRY_T.straddleRatio) type = 'straddle';
+  else type = 'pike';
+
+  const out = { type, liftT, stackT, checks: {}, measures: { liftSec: stackT - liftT }, overall: null, cues: [], worstT: {} };
+  if (type === 'kick') return out;
+
+  // Feet → hands direction from take-off: leaning means shoulders move past the hands, away from the feet.
+  const p0 = entry[0].m.points;
+  const dir = Math.sign(p0.w.x - p0.a.x) || 1;
+  const leanOf = (m) => ((m.points.s.x - m.points.w.x) * dir) / m.bodyLen;
+  const argmax = (arr, f) => arr.reduce((b, x) => (f(x) > f(b) ? x : b));
+
+  const maxHip = pct(lift.map((f) => f.m.hipAngle), 0.9);
+  const maxKnee = type === 'tuck' ? pct(lift.map((f) => f.m.knee), 0.9) : null;
+  const lean = Math.max(...lift.map((f) => leanOf(f.m)));
+  const minElbow = pct(entry.map((f) => f.m.elbow), 0.1);
+  Object.assign(out.measures, { maxHip, maxKnee, lean, minElbow });
+
+  let comp = scoreRange(maxHip, ENTRY_T.compression[type]);
+  if (maxKnee != null) comp = Math.min(comp ?? 100, scoreRange(maxKnee, ENTRY_T.tuckKnee));
+  const raw = {
+    compression: comp,
+    lean: scoreRange(lean, ENTRY_T.lean),
+    pressArms: scoreRange(minElbow, ENTRY_T.pressArms),
+    control: scoreRange(stackT - liftT, ENTRY_T.control),
+  };
+  let sum = 0, wsum = 0;
+  for (const [key, weight] of Object.entries(ENTRY_CHECKS)) {
+    if (raw[key] == null) continue;
+    out.checks[key] = raw[key]; sum += raw[key] * weight; wsum += weight;
+  }
+  out.overall = wsum ? Math.round(sum / wsum) : null;
+  out.cues = Object.entries(out.checks).filter(([, v]) => v < 85).sort((a, b) => a[1] - b[1]).map(([key, score]) => ({ key, score }));
+  // Moments that show each fault best (for snapshots).
+  out.worstT.compression = argmax(lift, (f) => (f.m.hipAngle ?? 0) + (type === 'tuck' ? (f.m.knee ?? 0) * 0.5 : 0)).t;
+  out.worstT.lean = argmax(lift, (f) => leanOf(f.m)).t;
+  out.worstT.pressArms = argmax(entry, (f) => -(f.m.elbow ?? 180)).t;
+  return out;
 }
 
 // Feedback library: per check, a cue chosen by the direction of the fault, and a drill.
@@ -284,5 +396,6 @@ export function passesLesson(lesson, result) {
   if (t.holdSec && result.bestHold < t.holdSec) return false;
   if (t.holds && result.holds.length < t.holds) return false;
   if (t.minScore && (result.overall ?? 0) < t.minScore) return false;
+  if (t.entryScore && (!result.entry || result.entry.type === 'kick' || (result.entry.overall ?? 0) < t.entryScore)) return false;
   return true;
 }

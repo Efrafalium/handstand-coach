@@ -136,6 +136,27 @@ export const LESSONS = [
     testText: 'Hold 30 s with score ≥ 75',
     camera: 'Side view, 3–4 m away.',
   },
+  {
+    id: 'press',
+    title: 'Press to handstand: tuck, straddle, pike',
+    level: 'Advanced',
+    mode: 'full',
+    goal: 'Get into the handstand with strength instead of a kick: lean, keep the compression, stack the hips, then open the legs.',
+    steps: [
+      'Start with hands and feet on the floor, arms straight',
+      'Lean: push the shoulders past the fingers until the hips float over the hands',
+      'Tuck: knees tight to the chest until the hips are stacked, then extend the legs',
+      'Straddle: legs wide and close to the body, hips up first, close the legs at the top',
+      'Pike: legs together and straight, the deepest fold – the hardest version',
+      'Slow and controlled, no jump. Lowering slowly (negatives) builds the press',
+    ],
+    cues: ['Lean first, then lift', 'Keep the compression until the hips are stacked', 'Arms locked', 'Slow, no jump'],
+    drill: 'Compression lifts 3 × 10, planche lean 3 × 20 s, press negatives 5 × 5 s',
+    test: { holdSec: 2, entryScore: 60 },
+    testText: 'Press (tuck, straddle or pike) into a 2 s hold with press score ≥ 60',
+    camera: 'Side view, 3–4 m away. Start in the frame with hands and feet on the floor.',
+    safety: 'Only after a solid freestanding handstand. Warm up wrists and hamstrings, know your bail.',
+  },
 ];
 
 // Onboarding → starting lesson index.

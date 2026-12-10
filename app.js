@@ -1,4 +1,4 @@
-import { frameMetrics, analyseAttempt, passesLesson, THRESHOLDS } from './analysis.js';
+import { frameMetrics, analyseAttempt, passesLesson, THRESHOLDS, ENTRY_T } from './analysis.js';
 import { LESSONS, startLessonFromAnswers } from './lessons.js';
 import { LANGS, loadLang, detectLang } from './i18n/index.js';
 
@@ -20,7 +20,7 @@ let S = load();
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch { // storage full: drop old snapshots and retry
-    S.attempts.forEach((a, i) => { if (i < S.attempts.length - 5) { delete a.snapshot; delete a.faultSnaps; } });
+    S.attempts.forEach((a, i) => { if (i < S.attempts.length - 5) { delete a.snapshot; delete a.faultSnaps; if (a.entry) delete a.entry.snaps; } });
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
   }
 }
@@ -48,6 +48,45 @@ function cueText(key, m) {
     default: return [f.cue, f.drill];
   }
 }
+function entryCue(key, type) {
+  const f = FB(key);
+  if (key === 'compression' && type === 'tuck') return [f.cueTuck, f.drillTuck];
+  return [f.cue, f.drill];
+}
+function entryMeasure(key, m) {
+  switch (key) {
+    case 'compression': return t('mCompression', { v: Math.round(m.maxHip ?? 0) });
+    case 'lean': return t('mLean', { v: Math.round((m.lean ?? 0) * 100) });
+    case 'pressArms': return t('mPressArms', { v: Math.round(m.minElbow ?? 0) });
+    case 'control': return t('mControl', { v: (m.liftSec ?? 0).toFixed(1) });
+    default: return '';
+  }
+}
+function faultCard(key, img, cue, drill) {
+  const li = LESSONS.findIndex((x) => x.id === FAULT_LESSON[key]);
+  return `<div class="cue"><b>${esc(FB(key).name)}</b>
+    ${img ? `<img class="snap fault" src="${img}" alt="${esc(FB(key).name)}"><div class="small muted">${esc(t('worstMoment'))}</div>` : ''}
+    <div>${esc(cue)}</div><div class="drill">${esc(t('drill', { d: drill }))}</div>
+    ${li >= 0 && unlocked(li) ? `<button class="small-btn" data-ex="${li}">${esc(t('openExercise', { l: L(LESSONS[li]).title }))}</button>` : ''}</div>`;
+}
+const ENTRY_NAME = { kick: 'entryKick', tuck: 'entryTuck', straddle: 'entryStraddle', pike: 'entryPike' };
+function entrySection(a) {
+  if (a.lessonId !== 'session' && !LESSONS.find((x) => x.id === a.lessonId)?.mode) return '';
+  const e = a.entry;
+  if (!e) return a.holds ? `<h2>${esc(t('entryTitle'))}</h2><p class="small muted">${esc(t('entryNone'))}</p>` : '';
+  const head = `<h2>${esc(t('entryTitle'))}</h2>
+    <div class="card row"><span class="pill">${esc(t(ENTRY_NAME[e.type]))}</span><span class="spacer"></span>
+      ${e.overall != null ? `<b style="color:${colorFor(e.overall)}">${e.overall}</b>&nbsp;<span class="small muted">${esc(t('entryScore'))}</span>` : ''}</div>`;
+  if (e.type === 'kick') return head + `<p class="small muted">${esc(t('entryKickNote'))}</p>`;
+  return head + `
+    <div class="card checks">${Object.entries(e.checks).map(([k, v]) => `
+      <div class="check"><div class="row"><b>${esc(FB(k).name)}</b><span class="spacer"></span><b style="color:${colorFor(v)}">${v}</b></div>
+        <div class="small muted">${esc(entryMeasure(k, e.measures))}</div>
+        <div class="bar"><i style="width:${v}%;background:${colorFor(v)}"></i></div></div>`).join('')}</div>
+    ${e.cues.length ? e.cues.map((c) => { const [cue, drill] = entryCue(c.key, e.type); return faultCard(c.key, e.snaps?.[c.key], cue, drill); }).join('')
+      : `<div class="cue"><b>${esc(t('entryCleanTitle'))}</b><div>${esc(t('entryClean'))}</div></div>`}`;
+}
+
 async function setLang(code) {
   T = await loadLang(code);
   S.settings.lang = code; save();
@@ -328,6 +367,9 @@ function drawFault(g, key, m, w, h, map) {
     case 'stack': ref(wr, { x: wr.x, y: Math.min(s.y, hip.y, a.y) }); seg(s, { x: wr.x, y: s.y }); ring(s); label(s, name); break;
     case 'vertical': ref(wr, { x: wr.x, y: a.y }); seg(wr, a); label(a, name + deg(m.verticalDeg)); break;
     case 'sway': ring(hip); label(hip, name); break;
+    case 'compression': seg(s, hip, k); if (m.knee != null && m.knee < 150) seg(hip, k, a); ring(hip); label(hip, name + deg(m.hipAngle)); break;
+    case 'pressArms': seg(s, e, wr); ring(e); label(e, name + deg(m.elbow)); break;
+    case 'lean': ref(wr, { x: wr.x, y: Math.min(s.y, hip.y) - 0.05 }); seg(s, { x: wr.x, y: s.y }); ring(s); label(s, name); break;
   }
   g.restore();
 }
@@ -343,7 +385,7 @@ const WORST = {
   pikeHip: (m) => (m.hipAngle == null ? -Infinity : Math.abs(m.hipAngle - 90)),
 };
 // Lesson in the path that trains each fault.
-const FAULT_LESSON = { elbow: 'wall', knee: 'wall', shoulder: 'warmup', line: 'hollow', stack: 'wall', vertical: 'wall', sway: 'heelpull', pikeHip: 'pike' };
+const FAULT_LESSON = { compression: 'press', lean: 'press', pressArms: 'press', control: 'press', elbow: 'wall', knee: 'wall', shoulder: 'warmup', line: 'hollow', stack: 'wall', vertical: 'wall', sway: 'heelpull', pikeHip: 'pike' };
 const loadImg = (url) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
 // Crop to the body (people filmed from 3–4 m are small), then draw skeleton and fault mark on top.
 async function composeSnap(snap, key) {
@@ -379,11 +421,15 @@ function drawLine(ctx, m, w, h, aspect) {
 }
 
 /* ---------- demo: simulated athlete (no camera) ---------- */
-const DEMO_FULL_LEN = 9.5, DEMO_PIKE_LEN = 7.5;
+const DEMO_FULL_LEN = 10.6, DEMO_PIKE_LEN = 7.5;
 const DEMO_ASPECT = 16 / 9;
 const STAND = { w: [0, -0.47], e: [0, -0.37], s: [0, -0.27], nose: [0.03, -0.34], h: [0, 0], k: [0, 0.18], a: [0, 0.35] };
 const PIKE_START = { w: [0, .92], e: [-.01, .84], s: [0, .76], nose: [-.04, .78], h: [.17, .62], k: [.26, .52], a: [.34, .45] };
 const PIKE_END = { w: [0, .92], e: [0, .82], s: [.03, .72], nose: [-.03, .78], h: [.02, .46], k: [.18, .45], a: [.34, .45] };
+// Tuck press keyframes (x relative to the hands, the athlete faces −x).
+const DEMO_CROUCH = { w: [0, .92], e: [-.005, .84], s: [-.01, .76], nose: [-.05, .79], h: [.16, .68], k: [.04, .73], a: [.2, .92] };
+const DEMO_TUCK_LIFT = { w: [0, .92], e: [-.05, .84], s: [-.09, .76], nose: [-.13, .8], h: [.08, .63], k: [-.03, .62], a: [.1, .7] };
+const DEMO_TUCK_OPEN = { w: [0, .92], e: [-.04, .84], s: [-.08, .75], nose: [-.12, .79], h: [.07, .57], k: [0, .46], a: [.1, .32] };
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const lerp = (a, b, f) => a + (b - a) * f;
 function toLandmarks(P) {
@@ -401,18 +447,17 @@ function demoLandmarks(time, mode) {
     for (const k in PIKE_START) P[k] = [lerp(PIKE_START[k][0], PIKE_END[k][0], f) + (k === 'h' || k === 's' ? sway : 0), lerp(PIKE_START[k][1], PIKE_END[k][1], f)];
     return toLandmarks(P);
   }
-  // kick-up: rotate the standing body 180° around the hips, hold with faults, come down
-  const up = ease((time - 1.0) / 1.2), down = ease((time - 7.7) / 1.2);
-  const th = Math.PI * (up - down);
-  const hold = ease((time - 2.2) / 0.4) * (1 - ease((time - 7.4) / 0.3));
-  const cy = lerp(0.57, 0.45, up - down);
+  // Tuck press: crouch → lean → (legs open a bit too early = compression fault) → handstand with faults → tuck down.
   const sway = Math.sin(time * 2.6) * 0.02 + Math.sin(time * 6.1) * 0.005;
   const fault = { h: -0.095 + sway, k: -0.07 + sway * 1.3, a: -0.005 + sway * 1.6, s: -0.065 + sway * 0.3, e: -0.032 + sway * 0.15, nose: -0.06 };
+  const HS = {};
+  for (const k in STAND) HS[k] = [-STAND[k][0] + (fault[k] ?? 0), 0.45 - STAND[k][1]];
+  const keys = [[0, DEMO_CROUCH], [0.8, DEMO_CROUCH], [1.9, DEMO_TUCK_LIFT], [2.5, DEMO_TUCK_OPEN], [3.5, HS], [8.0, HS], [9.1, DEMO_TUCK_LIFT], [9.9, DEMO_CROUCH], [DEMO_FULL_LEN, DEMO_CROUCH]];
+  let j = keys.findIndex((k, n) => n < keys.length - 1 && time <= keys[n + 1][0]);
+  if (j < 0) j = keys.length - 2;
+  const [t0, A] = keys[j], [t1, B] = keys[j + 1], f = ease((time - t0) / (t1 - t0 || 1));
   const P = {};
-  for (const k in STAND) {
-    const [x, y] = STAND[k];
-    P[k] = [x * Math.cos(th) - y * Math.sin(th) + (fault[k] ?? 0) * hold, cy + x * Math.sin(th) + y * Math.cos(th)];
-  }
+  for (const k in A) P[k] = [lerp(A[k][0], B[k][0], f), lerp(A[k][1], B[k][1], f)];
   return toLandmarks(P);
 }
 function drawDemoScene(c, w, h, mode) {
@@ -569,7 +614,14 @@ async function renderRecord() {
     const c = snapCanvas.getContext('2d');
     if (isDemo) drawDemoScene(c, w, h, mode); else c.drawImage(vid, 0, 0, w, h);
     session.snaps.push({ t: time, url: snapCanvas.toDataURL('image/jpeg', 0.75), lms, m });
-    if (session.snaps.length > 360) session.snaps.splice(0, session.snaps.length - 360);
+    if (session.snaps.length > 600) session.snaps.splice(0, session.snaps.length - 600);
+  }
+
+  // The ring buffer only holds the last ~2.5 min: keep the snapshots of the longest hold (and its entry) apart.
+  function keepRun(start, end) {
+    if (end - start <= (session.keptDur ?? 0)) return;
+    session.keptDur = end - start;
+    session.kept = session.snaps.filter((x) => x.t >= start - ENTRY_T.lookBackSec && x.t <= end);
   }
 
   function processFrame(time, override) {
@@ -592,13 +644,16 @@ async function renderRecord() {
     if (!dot) return;
     if (session.recording) {
       session.frames.push({ t: time, m });
+      if (lms && time - lastSnapT >= 0.25) { takeSnap(lms, time, m); lastSnapT = time; }
       if (ok) {
         if (runStart == null || time - lastIn > THRESHOLDS.maxGapSec) runStart = time;
         lastIn = time; holdNow = time - runStart;
-        if (time - lastSnapT >= 0.33) { takeSnap(lms, time, m); lastSnapT = time; }
         const s5 = Math.floor(holdNow / 5) * 5;
         if (s5 > lastSpoken) { lastSpoken = s5; say(String(s5)); }
-      } else if (time - lastIn > THRESHOLDS.maxGapSec) { runStart = null; holdNow = 0; lastSpoken = 0; }
+      } else if (time - lastIn > THRESHOLDS.maxGapSec) {
+        if (runStart != null) keepRun(runStart, lastIn);
+        runStart = null; holdNow = 0; lastSpoken = 0;
+      }
       dot.className = 'status-dot ' + (ok ? 'inpos' : 'rec');
       stat.textContent = t(ok ? 'stHolding' : lms ? 'stRecording' : 'stRecNobody');
       $('#timer').textContent = ok ? holdNow.toFixed(1) : '';
@@ -613,13 +668,16 @@ async function renderRecord() {
     session.finishing = true;
     session.recording = false;
     const videoBlob = await stopRecorder(session);
+    if (runStart != null) keepRun(runStart, lastIn);
+    const seen = new Set(session.snaps.map((x) => x.t));
+    const allSnaps = [...(session.kept || []).filter((x) => !seen.has(x.t)), ...session.snaps].sort((a, b) => a.t - b.t);
     const result = analyseAttempt(session.frames, mode);
     const best = result.holds.reduce((b, h) => (!b || h.duration > b.duration ? h : b), null);
     let snapshot = null;
     const faultSnaps = {};
-    if (best && session.snaps.length) {
+    if (best && allSnaps.length) {
       // Only the steady middle of the longest hold, like the scoring.
-      const inHold = session.snaps.filter((x) => x.m && x.t >= best.start && x.t <= best.end);
+      const inHold = allSnaps.filter((x) => x.m && x.t >= best.start && x.t <= best.end);
       const cut = (best.end - best.start) * 0.15;
       let cand = inHold.filter((x) => x.t >= best.start + cut && x.t <= best.end - cut);
       if (!cand.length) cand = inHold;
@@ -635,6 +693,19 @@ async function renderRecord() {
         }
       }
     }
+    // Entry snapshots: the moment that shows each entry fault best.
+    let entry = null;
+    if (result.entry) {
+      const e = result.entry, esnaps = {};
+      for (const c of e.cues) {
+        const tw = e.worstT[c.key];
+        if (tw == null) continue;
+        const near = allSnaps.filter((x) => x.m && Math.abs(x.t - tw) <= 0.4);
+        if (!near.length) continue;
+        try { esnaps[c.key] = await composeSnap(near.reduce((b, x) => (Math.abs(x.t - tw) < Math.abs(b.t - tw) ? x : b)), c.key); } catch {}
+      }
+      entry = { type: e.type, overall: e.overall, checks: e.checks, measures: e.measures, cues: e.cues, snaps: Object.keys(esnaps).length ? esnaps : undefined };
+    }
     const passed = !isDemo && passesLesson(l, result);
     const attempt = {
       id: Date.now(), lessonId: l.id, date: new Date().toISOString(), source: route.source,
@@ -643,6 +714,7 @@ async function renderRecord() {
       cues: result.cues.map(({ key, score }) => ({ key, score })), // texts are built at display time, in the current language
       passed, detectedRatio: result.totalFrames ? result.detectedFrames / result.totalFrames : 0, snapshot,
       faultSnaps: Object.keys(faultSnaps).length ? faultSnaps : undefined,
+      entry: entry || undefined,
     };
     if (videoBlob && videoBlob.size) {
       try { await videoStore.put(attempt.id, videoBlob); attempt.video = videoBlob.type || 'video/webm'; } catch {}
@@ -798,12 +870,7 @@ function renderResult() {
     <h2>${esc(t('focusOn'))}</h2>
     ${a.cues.length ? a.cues.map((c) => {
       const [cue, drill] = cueText(c.key, a.measures);
-      const li = LESSONS.findIndex((x) => x.id === FAULT_LESSON[c.key]);
-      const img = a.faultSnaps?.[c.key];
-      return `<div class="cue"><b>${esc(FB(c.key).name)}</b>
-        ${img ? `<img class="snap fault" src="${img}" alt="${esc(FB(c.key).name)}"><div class="small muted">${esc(t('worstMoment'))}</div>` : ''}
-        <div>${esc(cue)}</div><div class="drill">${esc(t('drill', { d: drill }))}</div>
-        ${li >= 0 && unlocked(li) ? `<button class="small-btn" data-ex="${li}">${esc(t('openExercise', { l: L(LESSONS[li]).title }))}</button>` : ''}</div>`;
+      return faultCard(c.key, a.faultSnaps?.[c.key], cue, drill);
     }).join('')
       : `<div class="cue"><b>${esc(t('cleanTitle'))}</b><div>${esc(t('cleanText'))}</div></div>`}
     <h2>${esc(t('checks'))}</h2>
@@ -812,6 +879,7 @@ function renderResult() {
         <div class="small muted">${esc(measureText(k, a.measures))}</div>
         <div class="bar"><i style="width:${v}%;background:${colorFor(v)}"></i></div></div>`).join('')}
     </div>
+    ${entrySection(a)}
     ${a.snapshot ? `<h2>${esc(t('snapTitle'))}</h2><img class="snap" src="${a.snapshot}" alt="${esc(t('snapAlt'))}">` : ''}`}
     ${a.video ? `<h2>${esc(t('videoTitle'))}</h2><video class="snap" id="sessVid" controls playsinline></video>
       <div class="row wrap" style="margin-top:8px"><button id="vSave">${esc(t('videoSave'))}</button>
