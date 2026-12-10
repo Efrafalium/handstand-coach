@@ -1,0 +1,36 @@
+# Handstand Coach
+
+A phone-camera handstand coach. Lessons first, then film an attempt: pose detection runs on the device
+(MediaPipe Pose Landmarker), the app measures the position and gives a score plus the three most important fixes with drills.
+
+## Run
+```
+python3 -m http.server 8765      # then open http://localhost:8765
+npm test                         # unit tests for the analysis (Node 20+)
+```
+Live camera recording needs https (or localhost). Filming with the phone's camera app or uploading a video works anywhere.
+
+## Files
+- `index.html` – the app (onboarding, lesson path, recording, results, progress, settings)
+- `analysis.js` – pure analysis functions: per-frame metrics, hold detection, scoring, cues
+- `lessons.js` – the progression: warm-up → hollow → pike hold → chest-to-wall → kick-up → heel pulls → freestanding 10 s → 30 s
+- `vision_bundle.mjs`, `wasm/`, `models/` – self-hosted MediaPipe Tasks Vision 0.10.21 and pose models (lite + full)
+- `tests/analysis.test.mjs` – synthetic-skeleton tests (perfect, banana back, bent elbows, pike, sway, camera distance)
+
+## What is measured (side view)
+| Check | Measure | Good → bad |
+|---|---|---|
+| Elbow lockout | shoulder–elbow–wrist angle | 172° → 150° |
+| Open shoulders | hip–shoulder–wrist angle | 172° → 145° |
+| Body line | hip offset from shoulder–ankle line ÷ body length (sign: arch vs pike) | 3 % → 15 % |
+| Shoulders over hands | horizontal shoulder–wrist offset ÷ body length | 5 % → 25 % |
+| Straight legs | hip–knee–ankle angle | 172° → 145° |
+| Vertical stack | wrist→ankle line vs vertical | 4° → 20° |
+| Steadiness | std-dev of hip position during the hold ÷ body length | 1.5 % → 8 % |
+
+Front/back is found from the face direction, so it works facing left or right and with a mirrored front camera.
+All values are normalised by body length, so distance from the camera does not matter.
+**All thresholds are estimates** – tune `THRESHOLDS` in `analysis.js` with real videos.
+
+## Safety
+Warm up, train near a wall with space around you, learn the cartwheel bail, stop on pain. Not medical advice.

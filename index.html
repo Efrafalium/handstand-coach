@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<title>Handstand Coach</title>
+<meta name="claude:search" content="A handstand training app. Pick a lesson from a step-by-step progression, film an attempt with a phone camera or upload a video, and on-device pose detection scores elbow lockout, open shoulders, body line, stack and balance, then gives the top three fixes with drills. Dark athletic look with score rings and progress charts. Similar to a calisthenics or gymnastics coach app.">
+<style>
+:root {
+  --bg: #f6f3ef; --surface: #ffffff; --surface-2: #efe9e2; --text: #1d1915; --muted: #6f655b;
+  --line: #e2d9cf; --accent: #e8590c; --accent-ink: #ffffff; --good: #2f9e44; --mid: #e8a10c; --bad: #e03131;
+  --radius: 16px; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14110f; --surface: #1f1b18; --surface-2: #2a2521; --text: #f3ede6; --muted: #a69b8f;
+    --line: #3a332d; --accent: #ff7a2f; --accent-ink: #1a0d04; --good: #51cf66; --mid: #fcc419; --bad: #ff6b6b;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+main { max-width: 720px; margin: 0 auto; padding: 16px 16px 96px; }
+h1 { font-size: 1.6rem; margin: .2em 0 .4em; letter-spacing: -.01em; }
+h2 { font-size: 1.2rem; margin: 1.2em 0 .5em; }
+h3 { font-size: 1rem; margin: 0 0 .3em; }
+p { margin: .4em 0; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 12px 0; box-shadow: var(--shadow); }
+.row { display: flex; gap: 12px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+.spacer { flex: 1; }
+button, .btn { appearance: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+  font: inherit; font-weight: 600; padding: 12px 16px; border-radius: 12px; cursor: pointer; min-height: 44px; }
+button.primary, .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+button.ghost { background: transparent; }
+button:disabled { opacity: .5; cursor: default; }
+button.block { width: 100%; }
+.tag { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); }
+p.tag { display: block; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; background: var(--surface-2); }
+.pill.ok { background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--good); }
+ul.steps { padding-left: 1.2em; margin: .4em 0; }
+ul.steps li { margin: .25em 0; }
+
+/* top bar + nav */
+header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header.top .in { max-width: 720px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+.logo { font-weight: 800; letter-spacing: -.02em; }
+.logo b { color: var(--accent); }
+nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line);
+  display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
+nav.tabs button { flex: 1; max-width: 180px; border: 0; background: none; border-radius: 0; color: var(--muted); font-size: .85rem; }
+nav.tabs button.on { color: var(--accent); }
+
+/* lesson path */
+.path { list-style: none; padding: 0; margin: 0; }
+.path li { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; cursor: pointer; }
+.path li:hover { background: var(--surface-2); }
+.path .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; flex: none;
+  border: 2px solid var(--line); color: var(--muted); }
+.path li.done .dot { background: var(--good); border-color: var(--good); color: #fff; }
+.path li.current .dot { border-color: var(--accent); color: var(--accent); }
+.path li.locked { opacity: .55; }
+
+/* options in onboarding */
+.opts { display: grid; gap: 8px; margin-top: 8px; }
+.opts button { text-align: left; font-weight: 500; }
+.opts button.sel { border-color: var(--accent); outline: 2px solid var(--accent); }
+
+/* camera */
+.stage { position: relative; background: #000; border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 9; }
+.stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.stage.mirror video, .stage.mirror canvas { transform: scaleX(-1); }
+.hud { position: absolute; left: 0; right: 0; top: 0; padding: 10px 12px; display: flex; gap: 8px; align-items: center;
+  color: #fff; background: linear-gradient(rgba(0,0,0,.55), transparent); font-weight: 600; }
+.hud .big { font-size: 2rem; font-variant-numeric: tabular-nums; margin-left: auto; }
+.count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 6rem; font-weight: 800; color: #fff;
+  text-shadow: 0 4px 24px rgba(0,0,0,.6); pointer-events: none; }
+.stage .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #bbb; text-align: center; padding: 16px; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; background: #888; }
+.status-dot.found { background: var(--mid); } .status-dot.inpos { background: var(--good); } .status-dot.rec { background: var(--bad); }
+
+/* results */
+.score-wrap { display: flex; gap: 16px; align-items: center; }
+.ring { width: 112px; height: 112px; flex: none; }
+.ring text { font: 800 30px system-ui, sans-serif; fill: var(--text); }
+.checks { display: grid; gap: 10px; }
+.check .bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
+.check .bar i { display: block; height: 100%; border-radius: 4px; }
+.cue { border-left: 4px solid var(--accent); padding: 8px 12px; margin: 10px 0; background: var(--surface-2); border-radius: 0 10px 10px 0; }
+.cue .drill { font-size: .9rem; color: var(--muted); margin-top: 4px; }
+.snap { width: 100%; border-radius: 12px; display: block; margin-top: 8px; }
+.banner { padding: 12px 14px; border-radius: 12px; margin: 12px 0; font-weight: 600; }
+.banner.pass { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.banner.warn { background: color-mix(in srgb, var(--mid) 22%, transparent); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.stats div { background: var(--surface-2); border-radius: 12px; padding: 10px 4px; }
+.stats b { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.stats span { font-size: .75rem; color: var(--muted); }
+.chart { width: 100%; height: 160px; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .score { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.chart .holdbar { fill: color-mix(in srgb, var(--accent) 25%, transparent); }
+.chart text { font-size: 10px; fill: var(--muted); }
+table.hist { width: 100%; border-collapse: collapse; font-size: .9rem; }
+table.hist td, table.hist th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+.hidden { display: none !important; }
+select { font: inherit; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="logo">Handstand <b>Coach</b></span>
+  <span class="spacer"></span>
+  <span id="modelState" class="small muted"></span>
+</div></header>
+
+<main id="app"></main>
+
+<nav class="tabs" id="tabs">
+  <button data-go="home">Lessons</button>
+  <button data-go="progress">Progress</button>
+  <button data-go="settings">Settings</button>
+</nav>
+
+<input type="file" id="fileInput" accept="video/*" class="hidden">
+<input type="file" id="captureInput" accept="video/*" capture="environment" class="hidden">
+
+<script type="module">
+import { frameMetrics, analyseAttempt, passesLesson, FEEDBACK, THRESHOLDS } from './analysis.js';
+import { LESSONS, startLessonFromAnswers } from './lessons.js';
+
+const MODEL = { lite: './models/pose_landmarker_lite.task', full: './models/pose_landmarker_full.task' };
+const MAX_REC_SEC = 120;
+
+/* ---------- storage ---------- */
+const KEY = 'handstand-coach.v1';
+const defaults = { onboarded: false, answers: {}, current: 0, passed: {}, attempts: [], settings: { model: 'lite', voice: true } };
+function load() {
+  try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return structuredClone(defaults); }
+}
+let S = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch { // storage full: drop old snapshots and retry
+    S.attempts.forEach((a, i) => { if (i < S.attempts.length - 5) delete a.snapshot; });
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  }
+}
+
+/* ---------- helpers ---------- */
+const $ = (sel, el = document) => el.querySelector(sel);
+const app = $('#app');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtSec = (s) => `${s.toFixed(1)} s`;
+const colorFor = (v) => (v >= 80 ? 'var(--good)' : v >= 55 ? 'var(--mid)' : 'var(--bad)');
+const unlocked = (i) => i <= S.current;
+
+let route = { name: S.onboarded ? 'home' : 'onboard' };
+function go(name, params = {}) {
+  if (route.name === 'record' && name !== 'record') stopCamera();
+  route = { name, ...params };
+  render();
+  window.scrollTo(0, 0);
+}
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-go]');
+  if (b) go(b.dataset.go);
+});
+
+function render() {
+  $('#tabs').classList.toggle('hidden', route.name === 'onboard');
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.go === route.name));
+  ({ onboard: renderOnboard, home: renderHome, lesson: renderLesson, record: renderRecord,
+     result: renderResult, progress: renderProgress, settings: renderSettings })[route.name]();
+}
+
+/* ---------- onboarding ---------- */
+const QUESTIONS = [
+  { key: 'pain', q: 'Do you have pain or a recent injury in your wrists, elbows or shoulders?',
+    opts: [['no', 'No'], ['yes', 'Yes']] },
+  { key: 'plank', q: 'Can you hold a plank with straight arms for 60 seconds?', opts: [['yes', 'Yes'], ['no', 'Not yet']] },
+  { key: 'pike', q: 'Can you hold a pike on a box (feet up, hips over shoulders) for 30 seconds?', opts: [['yes', 'Yes'], ['no', 'Not yet / never tried']] },
+  { key: 'wall', q: 'Can you hold a handstand against a wall for 30 seconds?', opts: [['yes', 'Yes'], ['no', 'Not yet']] },
+  { key: 'kick', q: 'Can you kick up to the wall and bail out safely (cartwheel out)?', opts: [['yes', 'Yes'], ['no', 'Not yet']] },
+  { key: 'free', q: 'How long can you hold a freestanding handstand?', opts: [['none', 'Not at all'], ['few', 'A few seconds'], ['10', '10 seconds or more']] },
+];
+let onboardStep = 0;
+function renderOnboard() {
+  if (onboardStep === 0) {
+    app.innerHTML = `
+      <h1>Learn the handstand with your phone camera</h1>
+      <p>Step-by-step lessons. Film an attempt and the app measures your arms, shoulders, body line, stack and balance, then tells you the three things to fix next.</p>
+      <div class="card">
+        <h3>How it works</h3>
+        <ul class="steps">
+          <li>Answer 6 quick questions, we pick your starting lesson</li>
+          <li>Read the lesson, then put your phone on the floor 3–4 m away, side-on</li>
+          <li>Record live or upload a video. Everything runs on your device: no video leaves the phone</li>
+        </ul>
+      </div>
+      <div class="card small muted"><b>Safety:</b> Warm up first. Train near a wall with clear space around you, learn to bail (cartwheel out), and stop if anything hurts. This app is a training aid, not medical advice.</div>
+      <button class="primary block" id="startOb">Start</button>`;
+    $('#startOb').onclick = () => { onboardStep = 1; render(); };
+    return;
+  }
+  const q = QUESTIONS[onboardStep - 1];
+  app.innerHTML = `
+    <p class="tag">Question ${onboardStep} of ${QUESTIONS.length}</p>
+    <h1>${esc(q.q)}</h1>
+    <div class="opts">${q.opts.map(([v, l]) => `<button data-v="${v}" class="${S.answers[q.key] === v ? 'sel' : ''}">${esc(l)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:16px"><button class="ghost" id="back">Back</button></div>`;
+  $('#back').onclick = () => { onboardStep--; render(); };
+  app.querySelectorAll('.opts button').forEach((b) => b.onclick = () => {
+    S.answers[q.key] = b.dataset.v;
+    // Skip questions that cannot change the result.
+    if (q.key === 'plank' && b.dataset.v === 'no') return finishOnboard();
+    if (q.key === 'pike' && b.dataset.v === 'no') return finishOnboard();
+    if (q.key === 'wall' && b.dataset.v === 'no') return finishOnboard();
+    if (q.key === 'pain' && b.dataset.v === 'yes') return finishOnboard();
+    if (onboardStep >= QUESTIONS.length) return finishOnboard();
+    onboardStep++; render();
+  });
+}
+function finishOnboard() {
+  const start = startLessonFromAnswers(S.answers);
+  S.current = Math.max(S.current, start);
+  for (let i = 0; i < start; i++) S.passed[LESSONS[i].id] = S.passed[LESSONS[i].id] || 'skipped';
+  S.onboarded = true; save();
+  onboardStep = 0;
+  go('home');
+}
+
+/* ---------- home: lesson path ---------- */
+function renderHome() {
+  const cur = LESSONS[Math.min(S.current, LESSONS.length - 1)];
+  const painNote = S.answers.pain === 'yes'
+    ? `<div class="banner warn">You told us about pain. Please get it checked by a physio or doctor before loading your wrists or shoulders, and stop if it hurts.</div>` : '';
+  app.innerHTML = `
+    ${painNote}
+    <p class="tag">Next up</p>
+    <div class="card">
+      <span class="tag">${esc(cur.level)}</span>
+      <h2 style="margin-top:4px">${esc(cur.title)}</h2>
+      <p class="muted">${esc(cur.goal)}</p>
+      <button class="primary block" id="openCur">Open lesson</button>
+    </div>
+    <h2>Your path</h2>
+    <ul class="path">${LESSONS.map((l, i) => {
+      const done = S.passed[l.id];
+      const cls = done ? 'done' : i === S.current ? 'current' : unlocked(i) ? '' : 'locked';
+      return `<li class="${cls}" data-i="${i}"><span class="dot">${done ? '✓' : i + 1}</span>
+        <div><b>${esc(l.title)}</b><div class="small muted">${esc(l.level)} · ${l.mode ? 'camera check' : 'self check'}${done === 'skipped' ? ' · skipped' : ''}</div></div></li>`;
+    }).join('')}</ul>`;
+  $('#openCur').onclick = () => go('lesson', { i: Math.min(S.current, LESSONS.length - 1) });
+  app.querySelectorAll('.path li').forEach((li) => li.onclick = () => {
+    const i = +li.dataset.i;
+    if (unlocked(i)) go('lesson', { i });
+  });
+}
+
+/* ---------- lesson ---------- */
+function renderLesson() {
+  const l = LESSONS[route.i];
+  const best = S.attempts.filter((a) => a.lessonId === l.id).sort((a, b) => (b.overall ?? 0) - (a.overall ?? 0))[0];
+  app.innerHTML = `
+    <button class="ghost" id="back">← Lessons</button>
+    <p class="tag" style="margin-top:12px">Lesson ${route.i + 1} · ${esc(l.level)}</p>
+    <h1>${esc(l.title)}</h1>
+    <p>${esc(l.goal)}</p>
+    ${l.safety ? `<div class="banner warn">${esc(l.safety)}</div>` : ''}
+    <div class="card"><h3>How to</h3><ul class="steps">${l.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>
+    <div class="card"><h3>Cues</h3><ul class="steps">${l.cues.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+      <p class="small muted">Drill: ${esc(l.drill)}</p></div>
+    <div class="card"><h3>Pass test</h3><p>${esc(l.mode ? l.testText : l.selfCheck)}</p>
+      ${S.passed[l.id] === true ? '<span class="pill ok">Passed</span>' : ''}
+      ${best ? `<p class="small muted">Best so far: score ${best.overall ?? '–'}, hold ${fmtSec(best.bestHold)}</p>` : ''}</div>
+    ${l.mode ? `
+      <div class="card small"><b>Camera setup:</b> ${esc(l.camera)}</div>
+      <button class="primary block" id="rec">Record with camera</button>
+      <div style="height:8px"></div>
+      <button class="block" id="cap">Film with the phone's camera app</button>
+      <div style="height:8px"></div>
+      <button class="block" id="upl">Analyse a video file</button>
+      <p class="small muted">Live recording needs an https page with camera access. Filming with the camera app or uploading works everywhere.</p>`
+    : `<button class="primary block" id="done">${S.passed[l.id] === true ? 'Done again' : 'Mark as done'}</button>`}`;
+  $('#back').onclick = () => go('home');
+  if (l.mode) {
+    $('#rec').onclick = () => go('record', { i: route.i, source: 'camera' });
+    $('#upl').onclick = () => pickFile(route.i);
+    $('#cap').onclick = () => pickFile(route.i, '#captureInput');
+  } else {
+    $('#done').onclick = () => { markPassed(route.i); go('home'); };
+  }
+}
+function markPassed(i) {
+  S.passed[LESSONS[i].id] = true;
+  S.current = Math.max(S.current, Math.min(i + 1, LESSONS.length - 1));
+  save();
+}
+function pickFile(i, sel = '#fileInput') {
+  const inp = $(sel);
+  inp.value = '';
+  inp.onchange = () => { if (inp.files[0]) go('record', { i, source: 'file', file: inp.files[0] }); };
+  inp.click();
+}
+
+/* ---------- pose model ---------- */
+let landmarker = null, landmarkerKind = null, visionMod = null;
+let lastTs = 0;
+const nextTs = () => (lastTs = Math.max(lastTs + 1, performance.now()));
+async function getLandmarker() {
+  const kind = S.settings.model;
+  if (landmarker && landmarkerKind === kind) return landmarker;
+  $('#modelState').textContent = 'Loading pose model…';
+  visionMod = visionMod || await import("./vision_bundle.mjs"); // self-hosted (MediaPipe Tasks Vision 0.10.21)
+  const { FilesetResolver, PoseLandmarker } = visionMod;
+  const fileset = await FilesetResolver.forVisionTasks(new URL('./wasm', location.href).href); // self-hosted runtime
+  const opts = (delegate) => ({
+    baseOptions: { modelAssetPath: MODEL[kind], delegate },
+    runningMode: 'VIDEO', numPoses: 1,
+    minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+  });
+  try { landmarker = await PoseLandmarker.createFromOptions(fileset, opts('GPU')); }
+  catch { landmarker = await PoseLandmarker.createFromOptions(fileset, opts('CPU')); }
+  landmarkerKind = kind;
+  $('#modelState').textContent = '';
+  return landmarker;
+}
+
+/* ---------- drawing ---------- */
+const BONES = [[11, 13], [13, 15], [12, 14], [14, 16], [11, 12], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+function drawPose(ctx, lms, w, h, inPos) {
+  ctx.lineWidth = Math.max(3, w / 220);
+  ctx.strokeStyle = inPos ? '#51cf66' : '#ffd43b';
+  ctx.fillStyle = '#fff';
+  for (const [a, b] of BONES) {
+    if ((lms[a].visibility ?? 1) < 0.3 || (lms[b].visibility ?? 1) < 0.3) continue;
+    ctx.beginPath(); ctx.moveTo(lms[a].x * w, lms[a].y * h); ctx.lineTo(lms[b].x * w, lms[b].y * h); ctx.stroke();
+  }
+  for (const i of [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]) {
+    if ((lms[i].visibility ?? 1) < 0.3) continue;
+    ctx.beginPath(); ctx.arc(lms[i].x * w, lms[i].y * h, ctx.lineWidth * 1.2, 0, Math.PI * 2); ctx.fill();
+  }
+}
+function drawLine(ctx, m, w, h, aspect) {
+  // dashed reference: hands → feet line
+  if (!m) return;
+  const { w: wr, a } = m.points;
+  ctx.save(); ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo((wr.x / aspect) * w, wr.y * h); ctx.lineTo((wr.x / aspect) * w, a.y * h - 20); ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- recording / analysing ---------- */
+let rec = null; // active session state
+function stopCamera() {
+  if (!rec) return;
+  rec.stopped = true;
+  rec.stream?.getTracks().forEach((t) => t.stop());
+  if (rec.objectUrl) URL.revokeObjectURL(rec.objectUrl);
+  speechSynthesis?.cancel();
+  rec = null;
+}
+
+let audioCtx = null;
+function beep(freq = 880, dur = 0.12) {
+  try {
+    audioCtx = audioCtx || new AudioContext();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; g.gain.value = 0.15;
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+function say(text) {
+  if (!S.settings.voice || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text); u.rate = 1.1; speechSynthesis.speak(u);
+}
+
+async function renderRecord() {
+  const l = LESSONS[route.i];
+  const isFile = route.source === 'file';
+  app.innerHTML = `
+    <div class="row"><button class="ghost" id="back">← ${esc(l.title)}</button></div>
+    <div class="stage" id="stage">
+      <video id="vid" playsinline muted></video>
+      <canvas id="cv"></canvas>
+      <div class="placeholder" id="ph">${isFile ? 'Loading video…' : 'Starting camera…'}</div>
+      <div class="hud"><span class="status-dot" id="dot"></span><span id="stat">Loading</span><span class="big" id="timer"></span></div>
+      <div class="count hidden" id="count"></div>
+    </div>
+    <p class="small muted" id="hint">${esc(l.camera)}</p>
+    <div class="row wrap" id="controls">
+      ${isFile ? '' : `<button class="primary" id="go" disabled>Start (5 s countdown)</button>
+      <button id="flip">Switch camera</button>`}
+      <button id="stop" class="hidden">Stop & analyse</button>
+    </div>
+    ${!isFile && !window.isSecureContext ? '<div class="banner warn">The camera needs a secure (https) page. Open the app over https, or use "Analyse a video file".</div>' : ''}`;
+  $('#back').onclick = () => go('lesson', { i: route.i });
+
+  const vid = $('#vid'), cv = $('#cv'), ctx = cv.getContext('2d');
+  const session = rec = { frames: [], snaps: [], recording: false, stopped: false, facing: route.facing || 'environment' };
+  const mode = l.mode;
+  const inPos = (m) => m && (mode === 'pike' ? m.hipsUp : m.feetUp);
+
+  let lm;
+  try { lm = await getLandmarker(); }
+  catch (err) { $('#ph').textContent = 'Could not load the pose model. Check your internet connection and reload. (' + err.message + ')'; return; }
+  if (session.stopped) return;
+
+  // live hold tracking
+  let runStart = null, lastIn = -1, holdNow = 0, lastSpoken = 0, t0 = 0, lastSnapT = -1;
+
+  const snapCanvas = document.createElement('canvas');
+  function takeSnap(lms, t) {
+    const w = 360, h = Math.round((w * vid.videoHeight) / vid.videoWidth);
+    snapCanvas.width = w; snapCanvas.height = h;
+    const c = snapCanvas.getContext('2d');
+    c.drawImage(vid, 0, 0, w, h);
+    drawPose(c, lms, w, h, true);
+    session.snaps.push({ t, url: snapCanvas.toDataURL('image/jpeg', 0.7) });
+    if (session.snaps.length > 240) session.snaps.splice(0, session.snaps.length - 240);
+  }
+
+  function processFrame(t) {
+    if (!vid.videoWidth) return;
+    if (cv.width !== vid.videoWidth) { cv.width = vid.videoWidth; cv.height = vid.videoHeight; }
+    const res = lm.detectForVideo(vid, nextTs());
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const lms = res.landmarks?.[0];
+    const aspect = vid.videoWidth / vid.videoHeight;
+    const m = lms ? frameMetrics(lms, aspect) : null;
+    const ok = inPos(m);
+    if (lms) { drawPose(ctx, lms, cv.width, cv.height, ok); if (ok) drawLine(ctx, m, cv.width, cv.height, aspect); }
+
+    const dot = $('#dot'), stat = $('#stat');
+    if (!dot) return;
+    if (session.recording) {
+      session.frames.push({ t, m });
+      if (ok) {
+        if (runStart == null || t - lastIn > THRESHOLDS.maxGapSec) runStart = t;
+        lastIn = t; holdNow = t - runStart;
+        if (t - lastSnapT >= 0.5) { takeSnap(lms, t); lastSnapT = t; }
+        const s5 = Math.floor(holdNow / 5) * 5;
+        if (s5 > lastSpoken) { lastSpoken = s5; say(String(s5)); }
+      } else if (t - lastIn > THRESHOLDS.maxGapSec) { runStart = null; holdNow = 0; lastSpoken = 0; }
+      dot.className = 'status-dot ' + (ok ? 'inpos' : 'rec');
+      stat.textContent = ok ? 'Holding' : lms ? 'Recording' : 'Recording · body not found';
+      $('#timer').textContent = ok ? holdNow.toFixed(1) : '';
+    } else {
+      dot.className = 'status-dot ' + (ok ? 'inpos' : lms ? 'found' : '');
+      stat.textContent = ok ? 'In position' : lms ? 'Body found' : 'Looking for you… whole body in frame';
+    }
+  }
+
+  async function finish() {
+    if (session.stopped) return;
+    session.recording = false;
+    const result = analyseAttempt(session.frames, mode);
+    const best = result.holds.reduce((b, h) => (!b || h.duration > b.duration ? h : b), null);
+    let snapshot = null;
+    if (best && session.snaps.length) {
+      const mid = (best.start + best.end) / 2;
+      snapshot = session.snaps.reduce((b, s) => (Math.abs(s.t - mid) < Math.abs(b.t - mid) ? s : b)).url;
+    }
+    const passed = passesLesson(l, result);
+    const attempt = {
+      id: Date.now(), lessonId: l.id, date: new Date().toISOString(), source: route.source,
+      overall: result.overall, bestHold: result.bestHold, holds: result.holds.length,
+      checks: result.checks, measures: result.measures, cues: result.cues, passed,
+      detectedRatio: result.totalFrames ? result.detectedFrames / result.totalFrames : 0, snapshot,
+    };
+    S.attempts.push(attempt);
+    if (passed) markPassed(route.i);
+    save();
+    if (passed) say('Lesson passed. Well done.');
+    go('result', { i: route.i, attemptId: attempt.id });
+  }
+
+  if (isFile) {
+    session.objectUrl = URL.createObjectURL(route.file);
+    vid.src = session.objectUrl;
+    await new Promise((r, j) => { vid.onloadeddata = r; vid.onerror = () => j(new Error('This video format cannot be played in this browser.')); })
+      .catch((e) => { $('#ph').textContent = e.message; session.stopped = true; });
+    if (session.stopped) return;
+    $('#ph').remove();
+    session.recording = true;
+    $('#stop').classList.remove('hidden');
+    $('#stop').textContent = 'Stop & analyse so far';
+    $('#stop').onclick = finish;
+    $('#hint').textContent = 'Analysing the video at normal speed…';
+    vid.onended = finish;
+    const useRvfc = 'requestVideoFrameCallback' in vid;
+    let lastMedia = -1;
+    const step = (now, meta) => {
+      if (session.stopped || vid.ended) return;
+      const t = meta ? meta.mediaTime : vid.currentTime;
+      if (t !== lastMedia) { lastMedia = t; processFrame(t); }
+      $('#timer').textContent = `${Math.round((vid.currentTime / (vid.duration || 1)) * 100)} %`;
+      useRvfc ? vid.requestVideoFrameCallback(step) : requestAnimationFrame(() => step());
+    };
+    await vid.play();
+    useRvfc ? vid.requestVideoFrameCallback(step) : requestAnimationFrame(() => step());
+    return;
+  }
+
+  // live camera
+  $('#stage').classList.toggle('mirror', session.facing === 'user');
+  try {
+    session.stream = await navigator.mediaDevices.getUserMedia({
+      audio: false, video: { facingMode: session.facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+  } catch (err) {
+    $('#ph').textContent = 'No live camera here. Go back and choose "Film with the phone\'s camera app" or "Analyse a video file".';
+    return;
+  }
+  if (session.stopped) { session.stream.getTracks().forEach((t) => t.stop()); return; }
+  vid.srcObject = session.stream;
+  await vid.play();
+  $('#ph').remove();
+  $('#go').disabled = false;
+  $('#flip').onclick = () => { stopCamera(); route.facing = session.facing === 'user' ? 'environment' : 'user'; render(); };
+
+  let lastVT = -1;
+  const loop = () => {
+    if (session.stopped) return;
+    if (vid.readyState >= 2 && vid.currentTime !== lastVT) {
+      lastVT = vid.currentTime;
+      processFrame((performance.now() - t0) / 1000);
+      if (session.recording && (performance.now() - t0) / 1000 > MAX_REC_SEC) finish();
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  $('#go').onclick = async () => {
+    $('#go').classList.add('hidden'); $('#flip').classList.add('hidden');
+    const c = $('#count'); c.classList.remove('hidden');
+    for (let n = 5; n > 0; n--) {
+      if (session.stopped) return;
+      c.textContent = n; beep(660); await new Promise((r) => setTimeout(r, 1000));
+    }
+    c.classList.add('hidden'); beep(1100, 0.3); say('Go');
+    t0 = performance.now(); session.frames = []; session.snaps = []; session.recording = true;
+    $('#stop').classList.remove('hidden');
+    $('#stop').onclick = finish;
+  };
+}
+
+/* ---------- result ---------- */
+function measureText(key, m) {
+  switch (key) {
+    case 'elbow': return `${m.elbow?.toFixed(0)}° (180° = locked)`;
+    case 'knee': return m.knee == null ? 'not visible' : `${m.knee.toFixed(0)}°`;
+    case 'shoulder': return `${m.shoulder?.toFixed(0)}° hip–shoulder–wrist (180° = open)`;
+    case 'line': return `${m.lineDev > 0 ? 'arched' : 'piked'} by ${(Math.abs(m.lineDev) * 100).toFixed(0)} % of body length`;
+    case 'stack': return `shoulders ${m.stackDev > 0 ? 'ahead of' : 'behind'} the hands by ${(Math.abs(m.stackDev) * 100).toFixed(0)} %`;
+    case 'vertical': return `${m.verticalDeg?.toFixed(0)}° off vertical`;
+    case 'sway': return `${(m.sway * 100).toFixed(1)} % of body length`;
+    case 'pikeHip': return `${m.hipAngle?.toFixed(0)}° at the hips (aim 90°)`;
+    default: return '';
+  }
+}
+function ring(v) {
+  const r = 48, c = 2 * Math.PI * r, pct = (v ?? 0) / 100;
+  return `<svg class="ring" viewBox="0 0 112 112" role="img" aria-label="Score ${v ?? 'none'}">
+    <circle cx="56" cy="56" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="10"/>
+    <circle cx="56" cy="56" r="${r}" fill="none" stroke="${colorFor(v ?? 0)}" stroke-width="10" stroke-linecap="round"
+      stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 56 56)"/>
+    <text x="56" y="66" text-anchor="middle">${v ?? '–'}</text></svg>`;
+}
+function renderResult() {
+  const l = LESSONS[route.i];
+  const a = S.attempts.find((x) => x.id === route.attemptId);
+  if (!a) return go('lesson', { i: route.i });
+  const noHold = a.holds === 0;
+  app.innerHTML = `
+    <button class="ghost" id="back">← ${esc(l.title)}</button>
+    <h1>Your attempt</h1>
+    ${a.passed ? `<div class="banner pass">Pass test done: ${esc(l.testText)}. Next lesson unlocked.</div>` : ''}
+    ${noHold ? `<div class="banner warn">No ${l.mode === 'pike' ? 'pike hold' : 'handstand'} of at least ${THRESHOLDS.minHoldSec} s was found.
+      ${a.detectedRatio < 0.5 ? 'Your body was hard to see in most frames: film side-on, 3–4 m away, with your whole body (hands to feet) in the frame and good light.' : 'Try again and hold the position a little longer.'}</div>` : `
+    <div class="card score-wrap">${ring(a.overall)}
+      <div><b>Overall score</b><p class="small muted">Measured on the steadiest part of your longest hold.</p></div></div>
+    <div class="stats">
+      <div><b>${fmtSec(a.bestHold)}</b><span>longest hold</span></div>
+      <div><b>${a.holds}</b><span>holds</span></div>
+      <div><b>${Math.round(a.detectedRatio * 100)}%</b><span>frames tracked</span></div>
+    </div>
+    <h2>Next session: focus on</h2>
+    ${a.cues.length ? a.cues.map((c) => `<div class="cue"><b>${esc(c.name)}</b><div>${esc(c.cue)}</div><div class="drill">Drill: ${esc(c.drill)}</div></div>`).join('')
+      : '<div class="cue"><b>Clean line!</b><div>Nothing major to fix. Work on holding longer and more steadily.</div></div>'}
+    <h2>Checks</h2>
+    <div class="card checks">${Object.entries(a.checks).map(([k, v]) => `
+      <div class="check"><div class="row"><b>${esc(FEEDBACK[k].name)}</b><span class="spacer"></span><b style="color:${colorFor(v)}">${v}</b></div>
+        <div class="small muted">${esc(measureText(k, a.measures))}</div>
+        <div class="bar"><i style="width:${v}%;background:${colorFor(v)}"></i></div></div>`).join('')}
+    </div>
+    ${a.snapshot ? `<h2>Middle of your longest hold</h2><img class="snap" src="${a.snapshot}" alt="Frame from your longest hold with the detected skeleton">` : ''}`}
+    <div class="row wrap" style="margin-top:16px">
+      <button class="primary" id="again">Try again</button>
+      <button id="lesson">Back to lesson</button>
+    </div>
+    <p class="small muted" style="margin-top:16px">Scores come from 2D pose estimation and are estimates. Camera angle matters: film exactly side-on.</p>`;
+  $('#back').onclick = () => go('lesson', { i: route.i });
+  $('#lesson').onclick = () => go('lesson', { i: route.i });
+  $('#again').onclick = () => (a.source === 'file' ? pickFile(route.i) : go('record', { i: route.i, source: 'camera' }));
+}
+
+/* ---------- progress ---------- */
+let progLesson = null;
+function chart(atts) {
+  if (atts.length < 2) return '<p class="small muted">Record two or more attempts to see a chart.</p>';
+  const W = 600, H = 160, P = 24, n = atts.length;
+  const maxHold = Math.max(...atts.map((a) => a.bestHold), 5);
+  const x = (i) => P + (i * (W - 2 * P)) / (n - 1);
+  const y = (v) => H - P - (v / 100) * (H - 2 * P);
+  const pts = atts.map((a, i) => `${x(i)},${y(a.overall ?? 0)}`).join(' ');
+  const bw = Math.max(4, (W - 2 * P) / n / 2);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Score and hold time over attempts">
+    ${[0, 50, 100].map((v) => `<line class="grid" x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}"/><text x="2" y="${y(v) + 3}">${v}</text>`).join('')}
+    ${atts.map((a, i) => `<rect class="holdbar" x="${x(i) - bw / 2}" width="${bw}" y="${H - P - (a.bestHold / maxHold) * (H - 2 * P)}" height="${(a.bestHold / maxHold) * (H - 2 * P)}"/>`).join('')}
+    <polyline class="score" points="${pts}"/></svg>
+    <p class="small muted">Line: score · Bars: longest hold (max ${maxHold.toFixed(0)} s)</p>`;
+}
+function renderProgress() {
+  const camLessons = LESSONS.filter((l) => l.mode);
+  const withData = camLessons.filter((l) => S.attempts.some((a) => a.lessonId === l.id));
+  progLesson = progLesson || withData.at(-1)?.id || camLessons[0].id;
+  const atts = S.attempts.filter((a) => a.lessonId === progLesson);
+  const passedCount = LESSONS.filter((l) => S.passed[l.id] === true).length;
+  app.innerHTML = `
+    <h1>Progress</h1>
+    <div class="stats">
+      <div><b>${passedCount}/${LESSONS.length}</b><span>lessons passed</span></div>
+      <div><b>${S.attempts.length}</b><span>attempts</span></div>
+      <div><b>${fmtSec(Math.max(0, ...S.attempts.filter((a) => LESSONS.find((l) => l.id === a.lessonId)?.mode === 'full').map((a) => a.bestHold)))}</b><span>best handstand</span></div>
+    </div>
+    <div class="card">
+      <select id="pl">${camLessons.map((l) => `<option value="${l.id}" ${l.id === progLesson ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select>
+      ${chart(atts)}
+    </div>
+    ${atts.length ? `<table class="hist"><tr><th>Date</th><th>Score</th><th>Hold</th><th>Top fix</th></tr>
+      ${atts.slice().reverse().map((a) => `<tr data-id="${a.id}" style="cursor:pointer"><td>${new Date(a.date).toLocaleDateString()}</td>
+        <td>${a.overall ?? '–'}${a.passed ? ' ✓' : ''}</td><td>${fmtSec(a.bestHold)}</td><td class="small">${esc(a.cues[0]?.name || '–')}</td></tr>`).join('')}</table>`
+      : '<p class="muted">No attempts for this lesson yet.</p>'}`;
+  $('#pl').onchange = (e) => { progLesson = e.target.value; render(); };
+  app.querySelectorAll('tr[data-id]').forEach((tr) => tr.onclick = () => {
+    const a = S.attempts.find((x) => x.id === +tr.dataset.id);
+    go('result', { i: LESSONS.findIndex((l) => l.id === a.lessonId), attemptId: a.id });
+  });
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  app.innerHTML = `
+    <h1>Settings</h1>
+    <div class="card">
+      <h3>Pose model</h3>
+      <p class="small muted">Accurate is better for upside-down poses but slower on older phones.</p>
+      <select id="model"><option value="lite">Fast (lite)</option><option value="full">Accurate (full)</option></select>
+    </div>
+    <div class="card row"><div><h3>Voice count</h3><p class="small muted">Says the hold time every 5 s.</p></div><span class="spacer"></span>
+      <input type="checkbox" id="voice" style="width:24px;height:24px"></div>
+    <div class="card">
+      <h3>Start over</h3><p class="small muted">Redo the questions, or delete all attempts and progress on this device.</p>
+      <div class="row wrap"><button id="redo">Redo questions</button><button id="reset">Delete all data</button></div>
+    </div>
+    <div class="card small muted">
+      <b>Privacy:</b> Video is analysed on your device and never uploaded. Results are stored only in this browser.<br><br>
+      <b>Safety:</b> Warm up, train near a wall with space around you, learn to bail, and stop on pain. This is a training aid, not medical advice.
+    </div>`;
+  $('#model').value = S.settings.model;
+  $('#voice').checked = S.settings.voice;
+  $('#model').onchange = (e) => { S.settings.model = e.target.value; save(); };
+  $('#voice').onchange = (e) => { S.settings.voice = e.target.checked; save(); };
+  $('#redo').onclick = () => { S.onboarded = false; save(); onboardStep = 0; go('onboard'); };
+  $('#reset').onclick = (e) => {
+    // in-page confirm (browser dialogs are blocked in some embeds)
+    if (e.target.dataset.armed !== '1') {
+      e.target.dataset.armed = '1'; e.target.textContent = 'Tap again to delete everything';
+      e.target.style.background = 'var(--bad)'; e.target.style.color = '#fff';
+      return;
+    }
+    S = structuredClone(defaults); save(); onboardStep = 0; go('onboard');
+  };
+}
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+// Handstand progression. mode: null = no camera (self-check), 'pike' or 'full' = camera analysis.
+// test: pass criteria checked against the analysed attempt (holdSec, holds, minScore).
+export const LESSONS = [
+  {
+    id: 'warmup',
+    title: 'Wrist & shoulder prep',
+    level: 'Foundation',
+    mode: null,
+    goal: 'Get wrists and shoulders ready for loading. Do this before every session.',
+    steps: [
+      'Wrist circles both ways, 10 each',
+      'Kneeling palm-down rocks forward/back, 10',
+      'Palms up (fingers to knees) rocks, 10',
+      'Fist and finger push-ups on knees, 10',
+      'Wall slides / arm circles for shoulder flexion, 10',
+      'Plank with locked elbows, 30 s',
+    ],
+    cues: ['Move slowly, never into sharp pain', 'Spread your fingers wide and press through the knuckles'],
+    drill: 'Full routine ≈ 5 min',
+    selfCheck: 'Finished the full routine without pain',
+  },
+  {
+    id: 'hollow',
+    title: 'Hollow body hold',
+    level: 'Foundation',
+    mode: null,
+    goal: 'Learn the body shape of a good handstand while lying on your back.',
+    steps: [
+      'Lie on your back, arms overhead next to your ears',
+      'Press the lower back into the floor',
+      'Lift legs and shoulders a few cm off the floor',
+      'Hold 3 × 20 s, rest 30 s between sets',
+    ],
+    cues: ['Ribs down, lower back glued to the floor', 'Squeeze legs together, toes pointed', 'Bend knees if your back lifts'],
+    drill: '3 × 20 s hold',
+    selfCheck: 'Held 3 × 20 s with the lower back on the floor',
+  },
+  {
+    id: 'pike',
+    title: 'Pike hold on a box',
+    level: 'Beginner',
+    mode: 'pike',
+    goal: 'Carry your weight on your hands with the torso vertical and the shoulders open.',
+    steps: [
+      'Feet on a box or sofa at about hip height, hands on the floor',
+      'Walk the hands in until the hips are over the shoulders (90° at the hips)',
+      'Lock the elbows and push tall through the shoulders',
+      'Hold as long as you can keep the shape',
+    ],
+    cues: ['Shoulders over wrists', 'Push the floor away', 'Look between your hands'],
+    drill: '3 × 30 s',
+    test: { holdSec: 30, minScore: 70 },
+    testText: 'Hold 30 s with score ≥ 70',
+    camera: 'Side view, phone on the floor 2–3 m away, the whole body and the box in the frame.',
+  },
+  {
+    id: 'wall',
+    title: 'Chest-to-wall handstand',
+    level: 'Beginner',
+    mode: 'full',
+    goal: 'Build the straight, stacked line with the wall as support.',
+    steps: [
+      'Back to the wall, hands on the floor, walk your feet up the wall',
+      'Walk your hands in until they are 10–20 cm from the wall',
+      'Squeeze into a hollow: ribs in, glutes tight, toes pointed',
+      'Push tall. To come down, walk out or cartwheel out',
+    ],
+    cues: ['Hands close to the wall', 'Ears between your arms', 'Ribs in, no banana'],
+    drill: '4 × 20–30 s',
+    test: { holdSec: 30, minScore: 65 },
+    testText: 'Hold 30 s with score ≥ 65',
+    camera: 'Side view, perpendicular to the wall, 3–4 m away, landscape. Whole body from hands to toes in the frame.',
+  },
+  {
+    id: 'kickup',
+    title: 'Kick-up to the wall',
+    level: 'Intermediate',
+    mode: 'full',
+    goal: 'A controlled kick-up that arrives at the wall lightly, not crashing into it.',
+    steps: [
+      'Hands one hand-length from the wall, shoulder width',
+      'Lunge, lean the shoulders over the hands, swing the straight back leg up',
+      'Push softly off the front leg and bring the legs together at the top',
+      'Learn the bail first: turn one hand and cartwheel out',
+    ],
+    cues: ['Kick with a straight leg', 'Shoulders over the hands before kicking', 'Arrive light'],
+    drill: '10 kick-ups, rest as needed',
+    test: { holds: 5, minScore: 55 },
+    testText: '5 kick-ups with a hold ≥ 1 s each, score ≥ 55',
+    camera: 'Side view, 3–4 m away. Keep the whole kick-up path in the frame.',
+    safety: 'Learn the cartwheel bail before kicking up. A spotter helps.',
+  },
+  {
+    id: 'heelpull',
+    title: 'Heel pulls off the wall',
+    level: 'Intermediate',
+    mode: 'full',
+    goal: 'Find balance: take the heels off the wall and balance with your fingers.',
+    steps: [
+      'Kick up to the wall facing away from it',
+      'Pull one heel, then both heels off the wall',
+      'Balance with your fingertips (press = less overbalance) and the heel of your hand',
+      'Return to the wall when you lose it',
+    ],
+    cues: ['Fingers steer the balance', 'Stay hollow, legs squeezed', 'Small corrections'],
+    drill: '10 attempts, 3–5 s each',
+    test: { holdSec: 5, minScore: 65 },
+    testText: 'Balance 5 s off the wall with score ≥ 65',
+    camera: 'Side view, 3–4 m away.',
+    safety: 'Practise the cartwheel bail. Clear space around you.',
+  },
+  {
+    id: 'free10',
+    title: 'Freestanding 10 s',
+    level: 'Advanced',
+    mode: 'full',
+    goal: 'Kick up into a freestanding handstand and hold 10 seconds.',
+    steps: ['Kick up in open space', 'Find the stack, then hold', 'Bail with a cartwheel or step down'],
+    cues: ['Stack first, then hold', 'Fingers and heel of the hand steer', 'Breathe'],
+    drill: '10–15 attempts',
+    test: { holdSec: 10, minScore: 70 },
+    testText: 'Hold 10 s with score ≥ 70',
+    camera: 'Side view, 3–4 m away, whole body in the frame.',
+    safety: 'Open space, soft floor, know your bail.',
+  },
+  {
+    id: 'free30',
+    title: 'Freestanding 30 s',
+    level: 'Advanced',
+    mode: 'full',
+    goal: 'A long, clean, steady handstand.',
+    steps: ['Kick up, stack, hold', 'Work on quiet, small corrections'],
+    cues: ['Long body', 'Quiet legs', 'Steady breathing'],
+    drill: '5–8 attempts',
+    test: { holdSec: 30, minScore: 75 },
+    testText: 'Hold 30 s with score ≥ 75',
+    camera: 'Side view, 3–4 m away.',
+  },
+];
+
+// Onboarding → starting lesson index.
+export function startLessonFromAnswers(a) {
+  if (a.pain === 'yes') return 0;
+  if (a.free === '10') return 7;
+  if (a.free === 'few') return 5;
+  if (a.wall === 'yes') return a.kick === 'yes' ? 5 : 4;
+  if (a.pike === 'yes') return 3;
+  if (a.plank === 'yes') return 2;
+  return 0;
+}
