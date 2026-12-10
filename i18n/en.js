@@ -3,6 +3,8 @@
 export default {
   name: 'English', speech: 'en-US',
   ui: {
+    worstMoment: "Moment with the biggest deviation, marked in red",
+    openExercise: "Exercise: {l}",
     sessionTitle: "Free training with camera",
     sessionSub: "Open the camera any time: every handstand is detected and analysed. Optionally record the whole session as a video.",
     sessionBtn: "Start camera",

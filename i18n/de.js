@@ -1,6 +1,8 @@
 export default {
   name: "Deutsch", speech: "de-DE",
   ui: {
+    worstMoment: "Moment mit der größten Abweichung, rot markiert",
+    openExercise: "Übung: {l}",
     sessionTitle: "Freies Training mit Kamera",
     sessionSub: "Kamera jederzeit öffnen: Jeder Handstand wird erkannt und analysiert. Auf Wunsch wird das ganze Training als Video aufgenommen.",
     sessionBtn: "Kamera starten",

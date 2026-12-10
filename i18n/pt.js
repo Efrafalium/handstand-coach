@@ -1,6 +1,8 @@
 export default {
   name: "Português", speech: "pt-BR",
   ui: {
+    worstMoment: "Momento de maior desvio, marcado em vermelho",
+    openExercise: "Exercício: {l}",
     sessionTitle: "Treino livre com câmera",
     sessionSub: "Abra a câmera quando quiser: cada parada de mão é detectada e analisada. Se quiser, grave o treino inteiro em vídeo.",
     sessionBtn: "Iniciar câmera",

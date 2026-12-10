@@ -1,6 +1,8 @@
 export default {
   name: "日本語", speech: "ja-JP",
   ui: {
+    worstMoment: "最もずれが大きい瞬間（赤で表示）",
+    openExercise: "練習：{l}",
     sessionTitle: "カメラで自由練習",
     sessionSub: "いつでもカメラを開けます：すべての逆立ちを検出して分析。希望すれば練習全体を動画で記録できます。",
     sessionBtn: "カメラを起動",

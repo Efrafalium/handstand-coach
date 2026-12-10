@@ -1,6 +1,8 @@
 export default {
   name: "Français", speech: "fr-FR",
   ui: {
+    worstMoment: "Moment de plus grand écart, marqué en rouge",
+    openExercise: "Exercice : {l}",
     sessionTitle: "Entraînement libre avec caméra",
     sessionSub: "Ouvre la caméra quand tu veux : chaque ATR est détecté et analysé. En option, enregistre toute la séance en vidéo.",
     sessionBtn: "Démarrer la caméra",

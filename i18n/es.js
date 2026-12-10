@@ -1,6 +1,8 @@
 export default {
   name: "Español", speech: "es-ES",
   ui: {
+    worstMoment: "Momento de mayor desviación, marcado en rojo",
+    openExercise: "Ejercicio: {l}",
     sessionTitle: "Entrenamiento libre con cámara",
     sessionSub: "Abre la cámara cuando quieras: cada pino se detecta y se analiza. Si quieres, graba toda la sesión en vídeo.",
     sessionBtn: "Iniciar cámara",

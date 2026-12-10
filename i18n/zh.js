@@ -1,6 +1,8 @@
 export default {
   name: "中文（简体）", speech: "zh-CN",
   ui: {
+    worstMoment: "偏差最大的瞬间（红色标出）",
+    openExercise: "练习：{l}",
     sessionTitle: "摄像头自由训练",
     sessionSub: "随时打开摄像头：每次倒立都会被识别和分析。可选择把整个训练录成视频。",
     sessionBtn: "启动摄像头",
