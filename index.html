@@ -63,7 +63,7 @@ header.top .in { max-width: 720px; margin: 0 auto; padding: 10px 16px; display: 
 .logo b { color: var(--accent); }
 nav.tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line);
   display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); }
-nav.tabs button { flex: 1; max-width: 180px; border: 0; background: none; border-radius: 0; color: var(--muted); font-size: .85rem; }
+nav.tabs button { flex: 1; max-width: 180px; border: 0; background: none; border-radius: 0; color: var(--muted); font-size: .8rem; padding-left: 2px; padding-right: 2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 nav.tabs button.on { color: var(--accent); }
 
 /* lesson path */
@@ -106,6 +106,15 @@ nav.tabs button.on { color: var(--accent); }
 .cue .drill { font-size: .9rem; color: var(--muted); margin-top: 4px; }
 .snap { width: 100%; border-radius: 12px; display: block; margin-top: 8px; }
 .cue .snap.fault { max-height: 420px; object-fit: contain; background: #000; margin: 8px 0 2px; }
+.phase-h { text-transform: uppercase; font-size: .72rem; letter-spacing: .08em; color: var(--muted); margin: 14px 0 2px; font-weight: 700; }
+.phase-h:first-child { margin-top: 0; }
+.blk { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.blk:last-child { border-bottom: 0; }
+.blk .small { white-space: nowrap; }
+.wk-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wk-pick button { text-align: left; padding: 12px; line-height: 1.3; }
+.wk-pick button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.timer-big { font-size: 3.6rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
 .cue .small-btn { margin-top: 8px; padding: 8px 12px; font-size: .9rem; }
 .banner { padding: 12px 14px; border-radius: 12px; margin: 12px 0; font-weight: 600; }
 .banner.pass { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
@@ -139,6 +148,7 @@ select { font: inherit; padding: 10px; border-radius: 10px; border: 1px solid va
 <main id="app"></main>
 
 <nav class="tabs" id="tabs">
+  <button data-go="plan"></button>
   <button data-go="home"></button>
   <button data-go="progress"></button>
   <button data-go="settings"></button>

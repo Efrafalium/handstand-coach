@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LANGS } from '../i18n/index.js';
 import { LESSONS } from '../lessons.js';
+import { EXERCISES } from '../plan.js';
 
 const en = (await import('../i18n/en.js')).default;
 const vars = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join(',');
@@ -18,6 +19,9 @@ for (const code of Object.keys(LANGS).filter((c) => c !== 'en')) {
     for (const [k, q] of Object.entries(en.questions)) {
       assert.ok(T.questions[k]?.q, `question ${k}`);
       for (const o of Object.keys(q.opts)) assert.ok(T.questions[k].opts[o], `question ${k} option ${o}`);
+    }
+    for (const id of Object.keys(EXERCISES)) {
+      assert.ok(T.exercises?.[id]?.name && T.exercises[id].how, `exercise ${id}`);
     }
     for (const [k, f] of Object.entries(en.feedback)) {
       for (const field of Object.keys(f)) assert.ok(T.feedback[k]?.[field], `feedback ${k}.${field}`);
