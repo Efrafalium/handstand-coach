@@ -43,4 +43,4 @@ targets:
           DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/web"
           mkdir -p "$DEST"
           cd "$SRCROOT/.."
-          rsync -a --delete index.html app.js analysis.js lessons.js plan.js vision_bundle.mjs manifest.webmanifest i18n icons wasm models "$DEST/"
+          rsync -a --delete index.html app.js analysis.js lessons.js plan.js ui vision_bundle.mjs manifest.webmanifest i18n icons wasm models "$DEST/"

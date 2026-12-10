@@ -18,7 +18,14 @@ Live camera recording needs https (or localhost). Filming with the phone's camer
 - Installable on the home screen (web app manifest)
 
 ## Files
-- `index.html` – page and styles; `app.js` – the app (onboarding, lessons, recording, results, progress, settings)
+- `index.html` – page and styles; `app.js` – entry point that wires the screens together
+- `ui/` – the app, one file per part:
+  - `core.js` – shared state (localStorage), i18n helpers `t()`, routing `go()` / `render()`
+  - `onboard.js` – start questions · `home.js` – lesson path + lesson detail · `training.js` – monthly cycle + session runner
+  - `record.js` – camera/video recording and live analysis · `pose.js` – MediaPipe loader · `draw.js` – skeleton, head, fault markings, snapshots
+  - `demo.js` – simulated athlete · `video.js` – session video (MediaRecorder + IndexedDB)
+  - `result.js` – scores, entry analysis, fault snapshots · `progress.js` · `settings.js`
+- `plan.js` – monthly cycle: weeks, exercise library, session builder, timer phases (`tests/plan.test.mjs`)
 - `i18n/*.js` – texts per language (`en.js` is the master; `tests/i18n.test.mjs` checks every language is complete)
 - `analysis.js` – pure analysis functions: per-frame metrics, hold detection, scoring, cues
 - `lessons.js` – the progression: warm-up → hollow → pike hold → chest-to-wall → kick-up → heel pulls → freestanding 10 s → 30 s
