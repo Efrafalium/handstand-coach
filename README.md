@@ -10,8 +10,16 @@ npm test                         # unit tests for the analysis (Node 20+)
 ```
 Live camera recording needs https (or localhost). Filming with the phone's camera app or uploading a video works anywhere.
 
+## Features
+- 8 languages: English, Deutsch, Français, Español, Português, 日本語, 中文, Українська (auto-detected, switch in Settings; voice count speaks the chosen language)
+- Free training with camera (home screen): every handstand is detected and analysed, up to 10 min
+- Optional session video with skeleton overlay: stored on the device (IndexedDB, last 10), save or share from the result page
+- Demo mode with a simulated athlete (works without a camera)
+- Installable on the home screen (web app manifest)
+
 ## Files
-- `index.html` – the app (onboarding, lesson path, recording, results, progress, settings)
+- `index.html` – page and styles; `app.js` – the app (onboarding, lessons, recording, results, progress, settings)
+- `i18n/*.js` – texts per language (`en.js` is the master; `tests/i18n.test.mjs` checks every language is complete)
 - `analysis.js` – pure analysis functions: per-frame metrics, hold detection, scoring, cues
 - `lessons.js` – the progression: warm-up → hollow → pike hold → chest-to-wall → kick-up → heel pulls → freestanding 10 s → 30 s
 - `vision_bundle.mjs`, `wasm/`, `models/` – self-hosted MediaPipe Tasks Vision 0.10.21 and pose models (lite + full)
