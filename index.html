@@ -252,6 +252,8 @@ function renderHome() {
       <p class="muted">${esc(cur.goal)}</p>
       <button class="primary block" id="openCur">Open lesson</button>
     </div>
+    <div class="card row"><div><b>See what the analysis looks like</b><div class="small muted">A simulated handstand runs through the analysis. No camera needed.</div></div>
+      <button id="demoHome">Demo</button></div>
     <h2>Your path</h2>
     <ul class="path">${LESSONS.map((l, i) => {
       const done = S.passed[l.id];
@@ -260,6 +262,7 @@ function renderHome() {
         <div><b>${esc(l.title)}</b><div class="small muted">${esc(l.level)} · ${l.mode ? 'camera check' : 'self check'}${done === 'skipped' ? ' · skipped' : ''}</div></div></li>`;
     }).join('')}</ul>`;
   $('#openCur').onclick = () => go('lesson', { i: Math.min(S.current, LESSONS.length - 1) });
+  $('#demoHome').onclick = () => go('record', { i: LESSONS.findIndex((l) => l.id === 'wall'), source: 'demo' });
   app.querySelectorAll('.path li').forEach((li) => li.onclick = () => {
     const i = +li.dataset.i;
     if (unlocked(i)) go('lesson', { i });
@@ -284,6 +287,8 @@ function renderLesson() {
       ${best ? `<p class="small muted">Best so far: score ${best.overall ?? '–'}, hold ${fmtSec(best.bestHold)}</p>` : ''}</div>
     ${l.mode ? `
       <div class="card small"><b>Camera setup:</b> ${esc(l.camera)}</div>
+      <button class="block" id="demo">Watch a demo analysis (no camera needed)</button>
+      <div style="height:8px"></div>
       <button class="primary block" id="rec">Record with camera</button>
       <div style="height:8px"></div>
       <button class="block" id="cap">Film with the phone's camera app</button>
@@ -295,6 +300,7 @@ function renderLesson() {
   if (l.mode) {
     $('#rec').onclick = () => go('record', { i: route.i, source: 'camera' });
     $('#upl').onclick = () => pickFile(route.i);
+    $('#demo').onclick = () => go('record', { i: route.i, source: 'demo' });
     $('#cap').onclick = () => pickFile(route.i, '#captureInput');
   } else {
     $('#done').onclick = () => { markPassed(route.i); go('home'); };
@@ -359,6 +365,53 @@ function drawLine(ctx, m, w, h, aspect) {
   ctx.restore();
 }
 
+/* ---------- demo: simulated athlete (no camera) ---------- */
+const DEMO_FULL_LEN = 9.5, DEMO_PIKE_LEN = 7.5;
+const DEMO_ASPECT = 16 / 9;
+const STAND = { w: [0, -0.47], e: [0, -0.37], s: [0, -0.27], nose: [0.03, -0.34], h: [0, 0], k: [0, 0.18], a: [0, 0.35] };
+const PIKE_START = { w: [0, .92], e: [-.01, .84], s: [0, .76], nose: [-.04, .78], h: [.17, .62], k: [.26, .52], a: [.34, .45] };
+const PIKE_END = { w: [0, .92], e: [0, .82], s: [.03, .72], nose: [-.03, .78], h: [.02, .46], k: [.18, .45], a: [.34, .45] };
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const lerp = (a, b, f) => a + (b - a) * f;
+function toLandmarks(P) {
+  const lms = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.1 }));
+  const put = (name, ids) => ids.forEach((i) => { lms[i] = { x: 0.5 + P[name][0] / DEMO_ASPECT, y: P[name][1], visibility: 0.95 }; });
+  put('nose', [0]); put('s', [11, 12]); put('e', [13, 14]); put('w', [15, 16]);
+  put('h', [23, 24]); put('k', [25, 26]); put('a', [27, 28]);
+  return lms;
+}
+function demoLandmarks(t, mode) {
+  if (mode === 'pike') {
+    const f = ease((t - 0.8) / 1.4) * (1 - ease((t - 6.2) / 1.0));
+    const sway = Math.sin(t * 2.2) * 0.008 * f;
+    const P = {};
+    for (const k in PIKE_START) P[k] = [lerp(PIKE_START[k][0], PIKE_END[k][0], f) + (k === 'h' || k === 's' ? sway : 0), lerp(PIKE_START[k][1], PIKE_END[k][1], f)];
+    return toLandmarks(P);
+  }
+  // kick-up: rotate the standing body 180° around the hips, hold with faults, come down
+  const up = ease((t - 1.0) / 1.2), down = ease((t - 7.7) / 1.2);
+  const th = Math.PI * (up - down);
+  const hold = ease((t - 2.2) / 0.4) * (1 - ease((t - 7.4) / 0.3));
+  const cy = lerp(0.57, 0.45, up - down);
+  const sway = Math.sin(t * 2.6) * 0.02 + Math.sin(t * 6.1) * 0.005;
+  const fault = { h: -0.095 + sway, k: -0.07 + sway * 1.3, a: -0.005 + sway * 1.6, s: -0.065 + sway * 0.3, e: -0.032 + sway * 0.15, nose: -0.06 };
+  const P = {};
+  for (const k in STAND) {
+    const [x, y] = STAND[k];
+    P[k] = [x * Math.cos(th) - y * Math.sin(th) + (fault[k] ?? 0) * hold, cy + x * Math.sin(th) + y * Math.cos(th)];
+  }
+  return toLandmarks(P);
+}
+function drawDemoScene(c, w, h, mode) {
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#2a2420'); g.addColorStop(1, '#14110f');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#3a322b'; c.fillRect(0, h * 0.935, w, h * 0.065);
+  if (mode === 'pike') { c.fillStyle = '#5a4a3c'; c.fillRect(w * (0.5 + 0.28 / DEMO_ASPECT), h * 0.47, w * 0.14, h * 0.465); }
+  c.fillStyle = 'rgba(255,255,255,.45)'; c.font = `${Math.round(h / 28)}px system-ui, sans-serif`;
+  c.fillText('DEMO · simulated athlete', w * 0.03, h * 0.9);
+}
+
 /* ---------- recording / analysing ---------- */
 let rec = null; // active session state
 function stopCamera() {
@@ -387,22 +440,23 @@ function say(text) {
 async function renderRecord() {
   const l = LESSONS[route.i];
   const isFile = route.source === 'file';
+  const isDemo = route.source === 'demo';
   app.innerHTML = `
     <div class="row"><button class="ghost" id="back">← ${esc(l.title)}</button></div>
     <div class="stage" id="stage">
       <video id="vid" playsinline muted></video>
       <canvas id="cv"></canvas>
-      <div class="placeholder" id="ph">${isFile ? 'Loading video…' : 'Starting camera…'}</div>
+      <div class="placeholder" id="ph">${isDemo ? 'Starting demo…' : isFile ? 'Loading video…' : 'Starting camera…'}</div>
       <div class="hud"><span class="status-dot" id="dot"></span><span id="stat">Loading</span><span class="big" id="timer"></span></div>
       <div class="count hidden" id="count"></div>
     </div>
     <p class="small muted" id="hint">${esc(l.camera)}</p>
     <div class="row wrap" id="controls">
-      ${isFile ? '' : `<button class="primary" id="go" disabled>Start (5 s countdown)</button>
+      ${isFile || isDemo ? '' : `<button class="primary" id="go" disabled>Start (5 s countdown)</button>
       <button id="flip">Switch camera</button>`}
       <button id="stop" class="hidden">Stop & analyse</button>
     </div>
-    ${!isFile && !window.isSecureContext ? '<div class="banner warn">The camera needs a secure (https) page. Open the app over https, or use "Analyse a video file".</div>' : ''}`;
+    ${!isFile && !isDemo && !window.isSecureContext ? '<div class="banner warn">The camera needs a secure (https) page. Open the app over https, or use "Analyse a video file".</div>' : ''}`;
   $('#back').onclick = () => go('lesson', { i: route.i });
 
   const vid = $('#vid'), cv = $('#cv'), ctx = cv.getContext('2d');
@@ -411,31 +465,32 @@ async function renderRecord() {
   const inPos = (m) => m && (mode === 'pike' ? m.hipsUp : m.feetUp);
 
   let lm;
-  try { lm = await getLandmarker(); }
+  if (!isDemo) try { lm = await getLandmarker(); }
   catch (err) { $('#ph').textContent = 'Could not load the pose model. Check your internet connection and reload. (' + err.message + ')'; return; }
   if (session.stopped) return;
 
   // live hold tracking
   let runStart = null, lastIn = -1, holdNow = 0, lastSpoken = 0, t0 = 0, lastSnapT = -1;
 
+  const VW = () => (isDemo ? 1280 : vid.videoWidth), VH = () => (isDemo ? 720 : vid.videoHeight);
   const snapCanvas = document.createElement('canvas');
   function takeSnap(lms, t) {
-    const w = 360, h = Math.round((w * vid.videoHeight) / vid.videoWidth);
+    const w = 360, h = Math.round((w * VH()) / VW());
     snapCanvas.width = w; snapCanvas.height = h;
     const c = snapCanvas.getContext('2d');
-    c.drawImage(vid, 0, 0, w, h);
+    if (isDemo) drawDemoScene(c, w, h, mode); else c.drawImage(vid, 0, 0, w, h);
     drawPose(c, lms, w, h, true);
     session.snaps.push({ t, url: snapCanvas.toDataURL('image/jpeg', 0.7) });
     if (session.snaps.length > 240) session.snaps.splice(0, session.snaps.length - 240);
   }
 
-  function processFrame(t) {
-    if (!vid.videoWidth) return;
-    if (cv.width !== vid.videoWidth) { cv.width = vid.videoWidth; cv.height = vid.videoHeight; }
-    const res = lm.detectForVideo(vid, nextTs());
+  function processFrame(t, override) {
+    if (!VW()) return;
+    if (cv.width !== VW()) { cv.width = VW(); cv.height = VH(); }
+    const lms = override ?? lm.detectForVideo(vid, nextTs()).landmarks?.[0];
     ctx.clearRect(0, 0, cv.width, cv.height);
-    const lms = res.landmarks?.[0];
-    const aspect = vid.videoWidth / vid.videoHeight;
+    if (isDemo) drawDemoScene(ctx, cv.width, cv.height, mode);
+    const aspect = VW() / VH();
     const m = lms ? frameMetrics(lms, aspect) : null;
     const ok = inPos(m);
     if (lms) { drawPose(ctx, lms, cv.width, cv.height, ok); if (ok) drawLine(ctx, m, cv.width, cv.height, aspect); }
@@ -470,7 +525,7 @@ async function renderRecord() {
       const mid = (best.start + best.end) / 2;
       snapshot = session.snaps.reduce((b, s) => (Math.abs(s.t - mid) < Math.abs(b.t - mid) ? s : b)).url;
     }
-    const passed = passesLesson(l, result);
+    const passed = !isDemo && passesLesson(l, result);
     const attempt = {
       id: Date.now(), lessonId: l.id, date: new Date().toISOString(), source: route.source,
       overall: result.overall, bestHold: result.bestHold, holds: result.holds.length,
@@ -482,6 +537,23 @@ async function renderRecord() {
     save();
     if (passed) say('Lesson passed. Well done.');
     go('result', { i: route.i, attemptId: attempt.id });
+  }
+
+  if (isDemo) {
+    $('#ph').remove();
+    $('#hint').textContent = 'Demo: a simulated athlete runs through the same analysis as a real video. It shows typical faults (slight banana back, shoulders past the hands, a little wobble).';
+    session.recording = true;
+    const start = performance.now();
+    const len = mode === 'pike' ? DEMO_PIKE_LEN : DEMO_FULL_LEN;
+    const tick = () => {
+      if (session.stopped) return;
+      const t = (performance.now() - start) / 1000;
+      if (t >= len) return finish();
+      processFrame(t, demoLandmarks(t, mode));
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    return;
   }
 
   if (isFile) {
@@ -583,7 +655,8 @@ function renderResult() {
   const noHold = a.holds === 0;
   app.innerHTML = `
     <button class="ghost" id="back">← ${esc(l.title)}</button>
-    <h1>Your attempt</h1>
+    <h1>${a.source === 'demo' ? 'Demo analysis' : 'Your attempt'}</h1>
+    ${a.source === 'demo' ? '<div class="banner warn">This is a demo with a simulated athlete. Film yourself to get your own analysis. Demos never pass a lesson.</div>' : ''}
     ${a.passed ? `<div class="banner pass">Pass test done: ${esc(l.testText)}. Next lesson unlocked.</div>` : ''}
     ${noHold ? `<div class="banner warn">No ${l.mode === 'pike' ? 'pike hold' : 'handstand'} of at least ${THRESHOLDS.minHoldSec} s was found.
       ${a.detectedRatio < 0.5 ? 'Your body was hard to see in most frames: film side-on, 3–4 m away, with your whole body (hands to feet) in the frame and good light.' : 'Try again and hold the position a little longer.'}</div>` : `
@@ -611,7 +684,7 @@ function renderResult() {
     <p class="small muted" style="margin-top:16px">Scores come from 2D pose estimation and are estimates. Camera angle matters: film exactly side-on.</p>`;
   $('#back').onclick = () => go('lesson', { i: route.i });
   $('#lesson').onclick = () => go('lesson', { i: route.i });
-  $('#again').onclick = () => (a.source === 'file' ? pickFile(route.i) : go('record', { i: route.i, source: 'camera' }));
+  $('#again').onclick = () => (a.source === 'file' ? pickFile(route.i) : go('record', { i: route.i, source: a.source === 'demo' ? 'demo' : 'camera' }));
 }
 
 /* ---------- progress ---------- */
@@ -631,17 +704,18 @@ function chart(atts) {
     <p class="small muted">Line: score · Bars: longest hold (max ${maxHold.toFixed(0)} s)</p>`;
 }
 function renderProgress() {
+  const real = S.attempts.filter((a) => a.source !== 'demo');
   const camLessons = LESSONS.filter((l) => l.mode);
-  const withData = camLessons.filter((l) => S.attempts.some((a) => a.lessonId === l.id));
+  const withData = camLessons.filter((l) => real.some((a) => a.lessonId === l.id));
   progLesson = progLesson || withData.at(-1)?.id || camLessons[0].id;
-  const atts = S.attempts.filter((a) => a.lessonId === progLesson);
+  const atts = real.filter((a) => a.lessonId === progLesson);
   const passedCount = LESSONS.filter((l) => S.passed[l.id] === true).length;
   app.innerHTML = `
     <h1>Progress</h1>
     <div class="stats">
       <div><b>${passedCount}/${LESSONS.length}</b><span>lessons passed</span></div>
-      <div><b>${S.attempts.length}</b><span>attempts</span></div>
-      <div><b>${fmtSec(Math.max(0, ...S.attempts.filter((a) => LESSONS.find((l) => l.id === a.lessonId)?.mode === 'full').map((a) => a.bestHold)))}</b><span>best handstand</span></div>
+      <div><b>${real.length}</b><span>attempts</span></div>
+      <div><b>${fmtSec(Math.max(0, ...real.filter((a) => LESSONS.find((l) => l.id === a.lessonId)?.mode === 'full').map((a) => a.bestHold)))}</b><span>best handstand</span></div>
     </div>
     <div class="card">
       <select id="pl">${camLessons.map((l) => `<option value="${l.id}" ${l.id === progLesson ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select>
@@ -653,7 +727,7 @@ function renderProgress() {
       : '<p class="muted">No attempts for this lesson yet.</p>'}`;
   $('#pl').onchange = (e) => { progLesson = e.target.value; render(); };
   app.querySelectorAll('tr[data-id]').forEach((tr) => tr.onclick = () => {
-    const a = S.attempts.find((x) => x.id === +tr.dataset.id);
+    const a = real.find((x) => x.id === +tr.dataset.id);
     go('result', { i: LESSONS.findIndex((l) => l.id === a.lessonId), attemptId: a.id });
   });
 }
