@@ -1,8 +1,11 @@
 // Camera / video recording, live analysis, voice + beeps
 import { pickAthlete } from '../tracking.js';
+import { analyseFront, frontMetrics, unpackLms } from '../front.js';
 import { ENTRY_T, THRESHOLDS, analyseAttempt, frameMetrics, passesLesson } from '../analysis.js';
 import { $, L, MAX_REC_SEC, MAX_SESSION_SEC, S, T, app, backTo, esc, go, lessonAt, render, route, save, t } from './core.js';
-import { DEMO_FULL_LEN, DEMO_PIKE_LEN, demoLandmarks, demoPasserby, drawDemoScene } from './demo.js';
+import { DEMO_ASPECT, DEMO_FULL_LEN, DEMO_PIKE_LEN, demoFront, demoLandmarks, demoPasserby, drawDemoScene } from './demo.js';
+import { drawInset } from './duo.js';
+import { duoActive, link, onLink, send, toHostMs } from './link.js';
 import { WORST, composeSnap, drawGhost, drawLine, drawPose } from './draw.js';
 import { markPassed } from './home.js';
 import { getLandmarker, nextTs } from './pose.js';
@@ -14,6 +17,7 @@ export let rec = null; // active session state
 export function stopCamera() {
   if (!rec) return;
   rec.stopped = true;
+  rec.unsub?.();
   try { rec.recorder?.state !== 'inactive' && rec.recorder?.stop(); } catch {}
   rec.stream?.getTracks().forEach((tr) => tr.stop());
   if (rec.objectUrl) URL.revokeObjectURL(rec.objectUrl);
@@ -52,6 +56,7 @@ export async function renderRecord() {
       <div class="hud"><span class="status-dot" id="dot"></span><span id="stat">${esc(t('loading'))}</span><span class="big" id="timer"></span></div>
       <div class="count hidden" id="count"></div>
     </div>
+    ${duoActive() ? `<p class="small"><span class="pill">${esc(t('duoActiveNote', { n: link.demo ? t('duoDemoPartner') : link.name }))}</span></p>` : ''}
     <p class="small muted" id="hint">${esc(l.camera)}</p>
     <div class="row wrap" id="controls">
       ${isDemo ? `<button class="primary" id="go">${esc(t('start'))}</button>` : ''}
@@ -80,6 +85,18 @@ export async function renderRecord() {
 
   // live hold tracking
   let runStart = null, lastIn = -1, holdNow = 0, lastSpoken = 0, t0 = 0, lastSnapT = -1;
+
+  // Two-camera mode: the partner's front-view skeletons, put on this device's recording clock.
+  const duo = duoActive();
+  if (duo) {
+    session.front = []; session.lastFront = null;
+    session.unsub = onLink((m) => {
+      if (m.type !== 'f') return;
+      const lms = unpackLms(m.l);
+      session.lastFront = { lms, aspect: m.a };
+      if (session.recording && !isDemo) session.front.push({ t: (toHostMs(m.t) - t0) / 1000, f: frontMetrics(lms, m.a) });
+    });
+  }
 
   const VW = () => (isDemo ? 1280 : vid.videoWidth), VH = () => (isDemo ? 720 : vid.videoHeight);
   // Stage follows the real video shape: a phone held upright gives a tall (portrait) view, no black bars.
@@ -123,6 +140,14 @@ export async function renderRecord() {
     const ok = inPos(m);
     for (const other of pick.ignored) drawGhost(ctx, other, cv.width, cv.height);
     if (lms) { drawPose(ctx, lms, cv.width, cv.height, ok); if (ok) drawLine(ctx, m, cv.width, cv.height, aspect); }
+    if (duo) {
+      if (isDemo) {
+        const fl = demoFront(time, mode);
+        session.lastFront = { lms: fl, aspect: DEMO_ASPECT };
+        if (session.recording) session.front.push({ t: time, f: frontMetrics(fl, DEMO_ASPECT) });
+      }
+      drawInset(ctx, session.lastFront?.lms, session.lastFront?.aspect || 9 / 16, t('duoFrontLabel'));
+    }
     if (session.recorder) { // session video: camera frame + skeleton overlay
       const rc = session.recCanvas, rctx = rc.getContext('2d');
       if (rc.width !== cv.width) { rc.width = cv.width; rc.height = cv.height; }
@@ -156,6 +181,7 @@ export async function renderRecord() {
     if (session.stopped || session.finishing) return;
     session.finishing = true;
     session.recording = false;
+    if (duo) send({ type: 'rec', on: false });
     const videoBlob = await stopRecorder(session);
     if (runStart != null) keepRun(runStart, lastIn);
     const seen = new Set(session.snaps.map((x) => x.t));
@@ -204,6 +230,7 @@ export async function renderRecord() {
       passed, detectedRatio: result.totalFrames ? result.detectedFrames / result.totalFrames : 0, snapshot,
       faultSnaps: Object.keys(faultSnaps).length ? faultSnaps : undefined,
       entry: entry || undefined,
+      front: duo ? analyseFront(session.front, best) || { none: true } : undefined,
     };
     if (videoBlob && videoBlob.size) {
       try { await videoStore.put(attempt.id, videoBlob); attempt.video = videoBlob.type || 'video/webm'; } catch {}
@@ -224,7 +251,7 @@ export async function renderRecord() {
     await new Promise((res) => { $('#go').onclick = res; });
     if (session.stopped) return;
     $('#go').classList.add('hidden');
-    session.frames = []; session.snaps = [];
+    session.frames = []; session.snaps = []; if (duo) session.front = [];
     session.recording = true;
     if ($('#recVideo')?.checked) startRecorder(session);
     $('#recVideo')?.closest('label')?.classList.add('hidden');
@@ -307,6 +334,7 @@ export async function renderRecord() {
     }
     c.classList.add('hidden'); beep(1100, 0.3); say(t('voiceGo'));
     t0 = performance.now(); session.frames = []; session.snaps = []; session.recording = true;
+    if (duo) { session.front = []; send({ type: 'rec', on: true }); }
     if ($('#recVideo')?.checked) startRecorder(session);
     $('#recVideo')?.closest('label')?.classList.add('hidden');
     $('#stop').classList.remove('hidden');

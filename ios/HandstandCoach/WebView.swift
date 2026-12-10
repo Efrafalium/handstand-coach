@@ -12,6 +12,7 @@ struct WebView: UIViewRepresentable {
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.userContentController.addUserScript(WKUserScript(
             source: "window.__NATIVE_APP__ = 'ios';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        cfg.userContentController.add(context.coordinator.peer, name: "peer")
         let wv = WKWebView(frame: .zero, configuration: cfg)
         wv.isOpaque = false
         wv.backgroundColor = .clear
@@ -20,6 +21,7 @@ struct WebView: UIViewRepresentable {
         wv.navigationDelegate = context.coordinator
         wv.isInspectable = true
         context.coordinator.webView = wv
+        context.coordinator.peer.webView = wv
         wv.load(URLRequest(url: url))
         return wv
     }
@@ -29,6 +31,7 @@ struct WebView: UIViewRepresentable {
     final class Coordinator: NSObject, WKUIDelegate, WKNavigationDelegate, WKDownloadDelegate {
         let url: URL
         weak var webView: WKWebView?
+        let peer = PeerLink()
         private var downloads: [WKDownload: URL] = [:]
 
         init(url: URL) { self.url = url }

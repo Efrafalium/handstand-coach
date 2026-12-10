@@ -2,3 +2,4 @@
 "NSMicrophoneUsageDescription" = "Needed when you record a video with the camera app. Nothing is uploaded.";
 "NSPhotoLibraryAddUsageDescription" = "Lets you save your training videos to Photos.";
 "NSPhotoLibraryUsageDescription" = "Lets you pick a handstand video from Photos for analysis.";
+"NSLocalNetworkUsageDescription" = "Two-camera mode: connects directly to your partner's phone or iPad nearby. Only skeleton points are sent, no video.";

@@ -2,6 +2,7 @@
 import { LESSONS } from '../lessons.js';
 import { $, L, S, app, esc, fmtSec, go, lessonAt, level, route, save, t, unlocked } from './core.js';
 import { rec } from './record.js';
+import { duoActive, link } from './link.js';
 
 /* ---------- home: lesson path ---------- */
 export const isStandalone = () => !!window.__NATIVE_APP__ || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -24,6 +25,9 @@ export function renderHome() {
     ${!isStandalone() ? `<div class="card small"><b>${esc(t('installLabel'))}</b> ${esc(t('installText'))}</div>` : ''}
     <div class="card row"><div><b>${esc(t('demoTitle'))}</b><div class="small muted">${esc(t('demoSub'))}</div></div>
       <button id="demoHome">${esc(t('demoBtn'))}</button></div>
+    <div class="card row"><div><b>${esc(t('duoTitle'))}</b><div class="small muted">${esc(duoActive()
+      ? t('duoActiveNote', { n: link.demo ? t('duoDemoPartner') : link.name }) : t('duoCardSub'))}</div></div>
+      <button id="duoBtn">${esc(t(duoActive() ? 'duoOpen' : 'duoStart'))}</button></div>
     <h2>${esc(t('yourPath'))}</h2>
     <ul class="path">${LESSONS.map((raw, i) => {
       const l = L(raw);
@@ -34,6 +38,7 @@ export function renderHome() {
     }).join('')}</ul>`;
   $('#openCur').onclick = () => go('lesson', { i: Math.min(S.current, LESSONS.length - 1) });
   $('#sessionBtn').onclick = () => go('record', { i: -1, source: 'camera' });
+  $('#duoBtn').onclick = () => go('duo');
   $('#demoHome').onclick = () => go('record', { i: LESSONS.findIndex((l) => l.id === 'wall'), source: 'demo' });
   app.querySelectorAll('.path li').forEach((li) => li.onclick = () => {
     const i = +li.dataset.i;

@@ -17,12 +17,14 @@ targets:
     platform: iOS
     sources:
       - path: HandstandCoach
+        excludes: [Info.plist]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.efrafalium.handstandcoach
         PRODUCT_NAME: HandstandCoach
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: HandstandCoach/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Handstand
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
         INFOPLIST_KEY_NSCameraUsageDescription: "The camera films your handstand so the app can analyse your body line. Video stays on your iPhone."
@@ -43,4 +45,4 @@ targets:
           DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/web"
           mkdir -p "$DEST"
           cd "$SRCROOT/.."
-          rsync -a --delete index.html app.js analysis.js lessons.js plan.js tracking.js ui vision_bundle.mjs manifest.webmanifest i18n icons wasm models "$DEST/"
+          rsync -a --delete index.html app.js analysis.js lessons.js plan.js tracking.js front.js demo-poses.js ui vision_bundle.mjs manifest.webmanifest i18n icons wasm models "$DEST/"

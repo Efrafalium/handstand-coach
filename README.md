@@ -23,15 +23,25 @@ Live camera recording needs https (or localhost). Filming with the phone's camer
   - `core.js` – shared state (localStorage), i18n helpers `t()`, routing `go()` / `render()`
   - `onboard.js` – start questions · `home.js` – lesson path + lesson detail · `training.js` – monthly cycle + session runner
   - `record.js` – camera/video recording and live analysis · `pose.js` – MediaPipe loader · `draw.js` – skeleton, head, fault markings, snapshots
-  - `demo.js` – simulated athlete · `video.js` – session video (MediaRecorder + IndexedDB)
+  - `duo.js` – two-camera mode screens (roles, connect, calibration, partner camera) · `link.js` – device link + clock sync
+  - `demo.js` – demo backdrop (poses in `demo-poses.js`) · `video.js` – session video (MediaRecorder + IndexedDB)
   - `result.js` – scores, entry analysis, fault snapshots · `progress.js` · `settings.js`
 - `tracking.js` – athlete lock: the model sees up to 3 people; only the person with the same size (≈ distance to camera) and continuous movement is analysed, passers-by are ignored and drawn as a grey dashed skeleton (`tests/tracking.test.mjs`)
+- `front.js` – two-camera mode: front-view checks (lean to the side, shoulders/hips level, legs together, hand width) and the set-up calibration (`tests/front.test.mjs`)
+- `demo-poses.js` – simulated athlete, passer-by, front view and calibration poses (no DOM, used by tests too)
 - `plan.js` – monthly cycle: weeks, exercise library, session builder, timer phases (`tests/plan.test.mjs`)
 - `i18n/*.js` – texts per language (`en.js` is the master; `tests/i18n.test.mjs` checks every language is complete)
 - `analysis.js` – pure analysis functions: per-frame metrics, hold detection, scoring, cues
 - `lessons.js` – the progression: warm-up → hollow → pike hold → chest-to-wall → kick-up → heel pulls → freestanding 10 s → 30 s
 - `vision_bundle.mjs`, `wasm/`, `models/` – self-hosted MediaPipe Tasks Vision 0.10.21 and pose models (lite + full)
 - `tests/analysis.test.mjs` – synthetic-skeleton tests (perfect, banana back, bent elbows, pike, sway, camera distance)
+
+## Two-camera mode (iOS app)
+Device A films from the side and analyses; device B films from the front at 90°, runs its own pose model and sends only
+skeleton points to A (MultipeerConnectivity, `ios/HandstandCoach/PeerLink.swift`, no internet). A measures the clock offset
+(ping/pong, shortest round trip) to put B's frames on its own recording clock. Calibration: the athlete faces B with arms up;
+both views must show the whole body, upright cameras, and shoulder widths that fit a right angle
+(α = atan(side width / front width) ≤ 20°). In the browser only the demo works.
 
 ## What is measured (side view)
 | Check | Measure | Good → bad |

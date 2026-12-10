@@ -77,6 +77,30 @@ export function ring(v) {
       stroke-dasharray="${c * pct} ${c}" transform="rotate(-90 56 56)"/>
     <text x="56" y="66" text-anchor="middle">${v ?? '–'}</text></svg>`;
 }
+// Two-camera mode: what the front camera saw during the hold.
+const FRONT_KEYS = { tilt: 'fTilt', level: 'fLevel', legs: 'fLegs', hands: 'fHands' };
+export function frontMeasure(k, m) {
+  const r = (v) => Math.round(v * 10) / 10;
+  if (k === 'tilt') return t('fTiltM', { v: r(Math.abs(m.tilt)) });
+  if (k === 'level') return t('fLevelM', { v: Math.round(m.level * 100) });
+  if (k === 'legs') return t('fLegsM', { v: r(m.legs) });
+  return t('fHandsM', { v: r(m.hands) });
+}
+export function frontSection(a) {
+  const f = a.front;
+  if (!f) return '';
+  if (f.none) return `<h2>${esc(t('frontTitle'))}</h2><p class="small muted">${esc(t('frontNone'))}</p>`;
+  return `<h2>${esc(t('frontTitle'))}</h2>
+    <div class="card row"><span class="pill">${esc(t('frontPill'))}</span><span class="spacer"></span>
+      <b style="color:${colorFor(f.overall)}">${f.overall}</b>&nbsp;<span class="small muted">${esc(t('frontScore'))}</span></div>
+    ${f.cues.map((c) => `<div class="cue"><b>${esc(t(FRONT_KEYS[c.key]))}</b><div>${esc(t(FRONT_KEYS[c.key] + 'Cue'))}</div></div>`).join('')}
+    <div class="card checks">${Object.entries(f.checks).map(([k, v]) => `
+      <div class="check"><div class="row"><b>${esc(t(FRONT_KEYS[k]))}</b><span class="spacer"></span><b style="color:${colorFor(v)}">${v}</b></div>
+        <div class="small muted">${esc(frontMeasure(k, f.measures))}</div>
+        <div class="bar"><i style="width:${v}%;background:${colorFor(v)}"></i></div></div>`).join('')}
+    </div>`;
+}
+
 export function renderResult() {
   const l = L(lessonAt(route.i));
   const a = S.attempts.find((x) => x.id === route.attemptId);
@@ -109,6 +133,7 @@ export function renderResult() {
         <div class="small muted">${esc(measureText(k, a.measures))}</div>
         <div class="bar"><i style="width:${v}%;background:${colorFor(v)}"></i></div></div>`).join('')}
     </div>
+    ${frontSection(a)}
     ${entrySection(a)}
     ${a.snapshot ? `<h2>${esc(t('snapTitle'))}</h2><img class="snap" src="${a.snapshot}" alt="${esc(t('snapAlt'))}">` : ''}`}
     ${a.video ? `<h2>${esc(t('videoTitle'))}</h2><video class="snap" id="sessVid" controls playsinline></video>

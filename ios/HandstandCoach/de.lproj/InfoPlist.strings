@@ -2,3 +2,4 @@
 "NSMicrophoneUsageDescription" = "Wird gebraucht, wenn du mit der Kamera-App ein Video aufnimmst. Nichts wird hochgeladen.";
 "NSPhotoLibraryAddUsageDescription" = "Damit du deine Trainingsvideos in Fotos sichern kannst.";
 "NSPhotoLibraryUsageDescription" = "Damit du ein Handstand-Video aus Fotos zur Analyse auswählen kannst.";
+"NSLocalNetworkUsageDescription" = "Zwei-Kamera-Modus: verbindet sich direkt mit dem Handy oder iPad deines Partners in der Nähe. Es werden nur Skelett-Punkte gesendet, kein Video.";
