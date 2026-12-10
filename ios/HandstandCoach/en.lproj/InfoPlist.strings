@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "The camera films your handstand so the app can analyse your body line. Video stays on your iPhone.";
+"NSMicrophoneUsageDescription" = "Needed when you record a video with the camera app. Nothing is uploaded.";
+"NSPhotoLibraryAddUsageDescription" = "Lets you save your training videos to Photos.";
+"NSPhotoLibraryUsageDescription" = "Lets you pick a handstand video from Photos for analysis.";

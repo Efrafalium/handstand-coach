@@ -42,3 +42,15 @@ All values are normalised by body length, so distance from the camera does not m
 
 ## Safety
 Warm up, train near a wall with space around you, learn the cartwheel bail, stop on pain. Not medical advice.
+
+## iPhone app (native)
+`ios/` holds a native iOS app (SwiftUI + WKWebView). The web app is bundled and served from a tiny local
+server on `127.0.0.1`, so it works offline and the camera works like in Safari. "Save video" opens the iOS share sheet
+(Save Video to Photos, AirDrop, Messages). The screen stays on while the app is open.
+
+```bash
+cd ios && xcodegen generate
+xcodebuild -project HandstandCoach.xcodeproj -scheme HandstandCoach -destination 'id=<device-udid>' -derivedDataPath build -allowProvisioningUpdates build
+xcrun devicectl device install app --device <device> build/Build/Products/Debug-iphoneos/HandstandCoach.app
+```
+With a free Apple account the app has to be reinstalled every 7 days.

@@ -139,7 +139,7 @@ function finishOnboard() {
 }
 
 /* ---------- home: lesson path ---------- */
-const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isStandalone = () => !!window.__NATIVE_APP__ || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function renderHome() {
   const cur = L(LESSONS[Math.min(S.current, LESSONS.length - 1)]);
   app.innerHTML = `
@@ -679,7 +679,7 @@ function renderResult() {
     ${a.snapshot ? `<h2>${esc(t('snapTitle'))}</h2><img class="snap" src="${a.snapshot}" alt="${esc(t('snapAlt'))}">` : ''}`}
     ${a.video ? `<h2>${esc(t('videoTitle'))}</h2><video class="snap" id="sessVid" controls playsinline></video>
       <div class="row wrap" style="margin-top:8px"><button id="vSave">${esc(t('videoSave'))}</button>
-      ${navigator.canShare ? `<button id="vShare">${esc(t('videoShare'))}</button>` : ''}<button class="ghost" id="vDel">${esc(t('videoDelete'))}</button></div>` : ''}
+      ${navigator.canShare && !window.__NATIVE_APP__ ? `<button id="vShare">${esc(t('videoShare'))}</button>` : ''}<button class="ghost" id="vDel">${esc(t('videoDelete'))}</button></div>` : ''}
     <div class="row wrap" style="margin-top:16px">
       <button class="primary" id="again">${esc(t('tryAgain'))}</button>
       <button id="lesson">${esc(t(route.i === -1 ? 'backHome' : 'backToLesson'))}</button>
