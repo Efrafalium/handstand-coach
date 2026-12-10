@@ -446,6 +446,16 @@ async function renderRecord() {
   let runStart = null, lastIn = -1, holdNow = 0, lastSpoken = 0, t0 = 0, lastSnapT = -1;
 
   const VW = () => (isDemo ? 1280 : vid.videoWidth), VH = () => (isDemo ? 720 : vid.videoHeight);
+  // Stage follows the real video shape: a phone held upright gives a tall (portrait) view, no black bars.
+  const fitStage = () => {
+    const w = VW(), h = VH();
+    if (!w || !h) return;
+    const st = $('#stage');
+    st.style.setProperty('--ar', `${w} / ${h}`);
+    st.style.setProperty('--arn', String(w / h));
+  };
+  if (isDemo) fitStage();
+  else { vid.addEventListener('loadedmetadata', fitStage); vid.addEventListener('resize', fitStage); }
   const snapCanvas = document.createElement('canvas');
   function takeSnap(lms, time) {
     const w = 360, h = Math.round((w * VH()) / VW());
