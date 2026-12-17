@@ -40,4 +40,4 @@ Donnerstag 19:00
 - [x] Inhalt stimmt mit Produktstand (lokale Auswertung: ja, siehe STANDORT und Code)
 - [x] Keine erfundenen Zahlen
 - [x] Alt-Text da
-- [ ] Vom Nutzer freigegeben
+- [x] Vom Nutzer freigegeben (2026-12-18)

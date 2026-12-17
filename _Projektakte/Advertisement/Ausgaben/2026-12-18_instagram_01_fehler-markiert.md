@@ -43,4 +43,4 @@ Dienstag 18:30
 - [x] Inhalt stimmt mit Produktstand (Analyse ausdrücklich als Prototyp, Demo als Demo gekennzeichnet)
 - [x] Keine erfundenen Zahlen (die Punktzahl im Bild stammt aus der Demo und wird nicht als echtes Ergebnis verkauft)
 - [x] Alt-Text da
-- [ ] Vom Nutzer freigegeben
+- [x] Vom Nutzer freigegeben (2026-12-18)

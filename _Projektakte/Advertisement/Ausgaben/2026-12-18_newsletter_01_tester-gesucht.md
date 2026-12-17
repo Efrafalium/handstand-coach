@@ -76,4 +76,4 @@ Abmelden: {{abmeldelink}} · Impressum: {{impressum}} · Datenschutz: {{datensch
 - [x] Keine erfundenen Zahlen (3–4 m steht so in der App)
 - [x] Ein klarer Aufruf
 - [ ] Abmelde-, Impressum-, Datenschutz-Link da (Impressum und Datenschutz fehlen noch)
-- [ ] Vom Nutzer freigegeben
+- [x] Vom Nutzer freigegeben (2026-12-18)

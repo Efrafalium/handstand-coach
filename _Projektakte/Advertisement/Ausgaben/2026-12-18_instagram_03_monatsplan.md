@@ -42,4 +42,4 @@ Sonntag 17:00
 - [x] Inhalt stimmt mit Produktstand (6 Fragen, 4 Wochen, 20–35 min: so zeigt es die App)
 - [x] Keine erfundenen Zahlen
 - [x] Alt-Text da
-- [ ] Vom Nutzer freigegeben
+- [x] Vom Nutzer freigegeben (2026-12-18)

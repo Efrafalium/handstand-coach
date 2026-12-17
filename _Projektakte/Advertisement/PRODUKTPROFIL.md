@@ -57,8 +57,8 @@ Noch offen.
 ## Kanäle
 | Kanal | Status | Notiz |
 |---|---|---|
-| Instagram | offen | Konto noch nicht angelegt. Posts 1–3 (2026-12-18) mit Bildern fertig, Freigabe fehlt |
-| Newsletter | offen | Anbieter noch nicht gewählt. Ausgabe 01 „Tester gesucht“ fertig, Freigabe fehlt |
+| Instagram | offen | Konto noch nicht angelegt. Posts 1–3 (2026-12-18) mit Bildern fertig und freigegeben, warten auf das Konto |
+| Newsletter | offen | Anbieter noch nicht gewählt. Ausgabe 01 „Tester gesucht“ freigegeben. Versand erst, wenn Impressum und Datenschutz stehen |
 
 ## Hashtags
 #handstand #handstandtraining #calisthenics #handstandpractice #bodyweighttraining #handstanddrills #calisthenicsgermany #handstandcoach #fitnessapp #yoga

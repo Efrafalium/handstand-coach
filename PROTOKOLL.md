@@ -24,3 +24,8 @@ Dateien: `_Projektakte/Advertisement/PRODUKTPROFIL.md`, `KONTO-SETUP.md`, `Ausga
 Gemacht: Echte Screenshots aus dem Demo-Modus aufgenommen (5 Bilder, 1080 × 1350, in `_Projektakte/Advertisement/Ausgaben/bilder/`). Texte auf Phase 1 umgestellt: Die Analyse wird ehrlich als unkalibrierter Prototyp beworben, mit dem Ziel, Tester zu finden. Drei neue Instagram-Posts und Newsletter 01 „Tester gesucht“ geschrieben, ein Aufruf pro Post. PRODUKTPROFIL und KONTO-SETUP aktualisiert (Bio für die Beta, Absendername offen gelassen). Die Entwürfe vom 14.12. liegen in `Ausgaben/ersetzt/`. Anlass: die Business-Analyse im Busniesfinder (Handstand Coach als Projekt Nr. 1).
 Offen: Freigabe der Texte; Instagram-Konto und Newsletter-Anbieter anlegen (Nutzer); Impressum und Datenschutz für Web-App und Newsletter; Kalibrierung mit 20–30 echten Videos; Kommentare danach in KOMMENTARE.csv.
 Dateien: `_Projektakte/Advertisement/{PRODUKTPROFIL,KONTO-SETUP}.md`, `_Projektakte/Advertisement/Ausgaben/2026-12-18_*`, `Ausgaben/bilder/*`, `Ausgaben/ersetzt/*`
+
+## 2026-12-18 – Werbung freigegeben
+Gemacht: Der Nutzer hat die drei Instagram-Posts und Newsletter 01 im Chat freigegeben. Die Freigabe ist in den Dateien abgehakt, das Produktprofil ist aktualisiert.
+Offen: Instagram-Konto anlegen und die Posts veröffentlichen (Nutzer). Newsletter erst verschicken, wenn Impressum und Datenschutz stehen.
+Dateien: `_Projektakte/Advertisement/PRODUKTPROFIL.md`, `Ausgaben/2026-12-18_*`
