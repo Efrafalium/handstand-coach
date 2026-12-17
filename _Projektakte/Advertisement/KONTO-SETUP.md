@@ -7,18 +7,20 @@
 - **Handle-Vorschläge:** `handstand.coach.app` · `handstandcoach.de` · `mein.handstand`
 - **Anzeigename:** Handstand Coach
 - **Bio (max. 150 Zeichen):**
-  Handstand lernen mit deiner Kamera.
-  Punktwert + 3 Korrekturen, direkt auf dem Handy.
+  Handstand lernen mit deiner Handykamera.
+  Analyse auf dem Handy, kein Upload. Beta: Tester gesucht.
   ↓ im Browser testen
+  _(118 Zeichen)_
 - **Link:** https://efrafalium.github.io/handstand-coach
 - **Profilbild-Brief:** Quadratisch, dunkler ruhiger Hintergrund, helles grünes Skelett in seitlicher Handstand-Position, klare Linien, auch bei 32 px erkennbar, keine Schrift.
-- **Highlights:** `Start` · `So misst es` · `Plan` · `Fragen`
-- **Erste 3 Posts:** 1) Fehler-Sehen, 2) Video bleibt bei dir, 3) Reihenfolge (Dateien in `Ausgaben/`).
+- **Highlights:** `Start` · `So misst es` · `Plan` · `Beta` · `Fragen`
+- **Erste 3 Posts (2026-12-18):** 1) Fehler markiert (Tester gesucht), 2) Video bleibt bei dir, 3) Monatsplan. Texte und fertige Bilder in `Ausgaben/` bzw. `Ausgaben/bilder/`.
+- **Profilbild:** Vorschlag: das vorhandene App-Icon `Software/icons/icon-512.png` (eigenes Material, keine fremden Rechte).
 
 ## Newsletter
 
 - **Anbieter:** noch offen (Vorschlag: Brevo oder Buttondown)
-- **Absendername:** Tyler Muila
+- **Absendername:** noch offen (dein echter Vor- und Nachname, bitte selbst eintragen)
 - **Absenderadresse:** noch offen
 - **Double-Opt-in:** ja
 - **Willkommens-Mail:** 3 Sätze + Link zur App; bitte melden, wenn etwas nicht klappt.

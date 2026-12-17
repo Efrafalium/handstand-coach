@@ -1,11 +1,12 @@
 # Produktprofil – Handstand Coach
 
-- **Stand:** 2026-12-14
+- **Stand:** 2026-12-18
+- **Werbe-Phase:** 1 – Community-Beta. Wir suchen Tester, wir verkaufen noch nichts.
 - **Version:** Prototyp (Web-App/PWA + iOS-Hülle)
 - **Kanal-Link:** https://efrafalium.github.io/handstand-coach
 
 ## In einem Satz
-Eine App, die deinen Handstand mit der Handykamera filmt, direkt auf dem Handy auswertet und dir sagt, was du als Nächstes üben solltest.
+Eine App, die deinen Handstand mit der Handykamera filmt, direkt auf dem Handy auswertet und dir sagt, was du als Nächstes üben solltest. Im Moment ist sie ein offener Prototyp, und wir suchen Tester.
 
 ## Zielgruppe
 - **Wer genau:** Erwachsene, die Handstand allein zu Hause lernen (etwa 20–45), oft mit Calisthenics- oder Yoga-Erfahrung, ohne Trainer.
@@ -33,7 +34,8 @@ Die App misst die wichtigsten Winkel und Abstände (Ellbogen, Schultern, Körper
 - Zwei-Kamera-Modus ist gebaut, aber noch nicht erfolgreich getestet. Wird noch nicht beworben.
 
 ## Beweise
-- **Screenshots:** fehlen noch (Start, Analyse-Ergebnis, Fortschritt). Wenn ein Bild-Werkzeug da ist, aus Briefen erzeugen.
+- **Screenshots:** echte App-Screenshots (Demo-Modus, simulierte Person, Stand 2026-12-18) in `Ausgaben/bilder/`: Fehler markiert, Demo-Ergebnis, Monats-Zyklus, Skelett live, Lektionen. 1080 × 1350.
+- **Wichtig:** Alle Analyse-Bilder stammen aus der **Demo**. In der Caption sagen, dass es die Demo ist. Keine echten Personen und keine echten Ergebnisse vortäuschen.
 - **Demo/Video:** Demo-Modus läuft im Browser ohne Kamera.
 - **Echte Rückmeldungen:** noch keine.
 
@@ -45,6 +47,7 @@ Noch offen.
 |---|---|
 | „Ich brauche einen echten Trainer“ | Die App ersetzt keinen Trainer. Sie zeigt dir, was du selbst nicht siehst, und die nächste sinnvolle Übung. |
 | „Noch eine Kamera-App“ | Die Auswertung läuft auf dem Handy. Dein Video wird nicht hochgeladen. |
+| „Stimmt die Bewertung überhaupt?“ | Ehrlich: Die Grenzwerte sind noch nicht mit echten Videos eingestellt. Genau dafür suchen wir Tester. |
 | „Ich bin Anfänger“ | Der Plan startet bei Warm-up und Wand, nicht beim freien Handstand. |
 
 ## Tonalität
@@ -54,8 +57,8 @@ Noch offen.
 ## Kanäle
 | Kanal | Status | Notiz |
 |---|---|---|
-| Instagram | offen | Konto noch nicht angelegt |
-| Newsletter | offen | Anbieter noch nicht gewählt |
+| Instagram | offen | Konto noch nicht angelegt. Posts 1–3 (2026-12-18) mit Bildern fertig, Freigabe fehlt |
+| Newsletter | offen | Anbieter noch nicht gewählt. Ausgabe 01 „Tester gesucht“ fertig, Freigabe fehlt |
 
 ## Hashtags
 #handstand #handstandtraining #calisthenics #handstandpractice #bodyweighttraining #handstanddrills #calisthenicsgermany #handstandcoach #fitnessapp #yoga
@@ -64,3 +67,4 @@ Noch offen.
 | Datum | Was neu ist | Was das für die Werbung heißt |
 |---|---|---|
 | 2026-12-14 | Werbung allgemein angelegt, Produktprofil für Handstand Coach erstellt | 3 Instagram-Posts + 1 Newsletter vorbereiten, nur getestete Funktionen bewerben (kein Zwei-Kamera-Modus) |
+| 2026-12-18 | Erster echter Werbe-Lauf: echte Screenshots aus der Demo, Texte auf Phase 1 „Tester gesucht“ umgestellt. Die Entwürfe vom 14.12. liegen in `Ausgaben/ersetzt/`. | Die Analyse wird nur als Prototyp zum Mittesten beworben, nicht als fertige Bewertung, weil sie noch nicht kalibriert ist. Ein Aufruf pro Post: Link in Bio. |
