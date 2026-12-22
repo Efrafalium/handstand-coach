@@ -29,3 +29,9 @@ Dateien: `_Projektakte/Advertisement/{PRODUKTPROFIL,KONTO-SETUP}.md`, `_Projekta
 Gemacht: Der Nutzer hat die drei Instagram-Posts und Newsletter 01 im Chat freigegeben. Die Freigabe ist in den Dateien abgehakt, das Produktprofil ist aktualisiert.
 Offen: Instagram-Konto anlegen und die Posts veröffentlichen (Nutzer). Newsletter erst verschicken, wenn Impressum und Datenschutz stehen.
 Dateien: `_Projektakte/Advertisement/PRODUKTPROFIL.md`, `Ausgaben/2026-12-18_*`
+
+## 2026-12-22 – Direktlink zu einer Lektion (?lesson=)
+Gemacht: Der Coach öffnet mit `?lesson=<id>` direkt die passende Lektion, genau wie ein Tipp auf die Karte. Es gehen die Coach-ids (`kickup`, `press` …) und die ids aus dem Akro-Katalog (`hs.kick-up` …). Danach verschwindet der Parameter aus der Adresse, ein Neuladen startet normal. Unbekannte ids starten ganz normal. So landet „Mit Kamera prüfen“ aus OpenGym+ in der richtigen Lektion.
+Geprüft: `npm test` 47 grün (neu: tests/deeplink.test.mjs); im Browser kickup, hs.press, unbekannte id und ohne Parameter getestet, keine Konsolenfehler (Subagent).
+Offen: Der Direktlink öffnet auch noch gesperrte Lektionen (bewusst, man kommt gezielt aus OpenGym+). „Als Training eintragen“ zurück nach OpenGym+ fehlt noch.
+Dateien: `_Projektakte/Software/deeplink.js` (neu), `app.js`, `tests/deeplink.test.mjs` (neu)
