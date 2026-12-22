@@ -1,5 +1,8 @@
 // Camera / video recording, live analysis, voice + beeps
 import { pickAthlete } from '../tracking.js';
+import { createCoach } from '../coach.js';
+import { classifyShape } from '../shapes.js';
+import { shapeName } from '../i18n/coach.js';
 import { analyseFront, frontMetrics, unpackLms } from '../front.js';
 import { ENTRY_T, THRESHOLDS, analyseAttempt, frameMetrics, passesLesson } from '../analysis.js';
 import { $, L, MAX_REC_SEC, MAX_SESSION_SEC, S, T, app, backTo, esc, go, lessonAt, render, route, save, t } from './core.js';
@@ -54,6 +57,7 @@ export async function renderRecord() {
       <canvas id="cv"></canvas>
       <div class="placeholder" id="ph">${esc(t(isDemo ? 'startingDemo' : isFile ? 'loadingVideo' : 'startingCamera'))}</div>
       <div class="hud"><span class="status-dot" id="dot"></span><span id="stat">${esc(t('loading'))}</span><span class="big" id="timer"></span></div>
+      <div id="shape" style="position:absolute;left:8px;bottom:8px;padding:2px 10px;border-radius:12px;background:rgba(0,0,0,.55);color:#fff;font-size:.9rem;display:none"></div>
       <div class="count hidden" id="count"></div>
     </div>
     ${duoActive() ? `<p class="small"><span class="pill">${esc(t('duoActiveNote', { n: link.demo ? t('duoDemoPartner') : link.name }))}</span></p>` : ''}
@@ -84,6 +88,8 @@ export async function renderRecord() {
   if (session.stopped) return;
 
   // live hold tracking
+  const coachLang = document.documentElement.lang || S.settings.lang || 'en';
+  const coach = createCoach({ lesson: l, lang: coachLang });
   let runStart = null, lastIn = -1, holdNow = 0, lastSpoken = 0, t0 = 0, lastSnapT = -1;
 
   // Two-camera mode: the partner's front-view skeletons, put on this device's recording clock.
@@ -156,8 +162,12 @@ export async function renderRecord() {
 
     const dot = $('#dot'), stat = $('#stat');
     if (!dot) return;
+    const shape = lms && m ? classifyShape(lms, aspect).shape : null;
+    const shapeEl = $('#shape');
+    if (shapeEl) { shapeEl.style.display = ok && shape ? '' : 'none'; if (ok && shape) shapeEl.textContent = shapeName(coachLang, shape); }
     if (session.recording) {
-      session.frames.push({ t: time, m });
+      session.frames.push({ t: time, m, shape });
+      if (!isFile) { const cue = coach.onFrame(time, m, shape); if (cue) say(cue.text); }
       if (lms && time - lastSnapT >= 0.25) { takeSnap(lms, time, m); lastSnapT = time; }
       if (ok) {
         if (runStart == null || time - lastIn > THRESHOLDS.maxGapSec) runStart = time;
@@ -238,7 +248,8 @@ export async function renderRecord() {
     S.attempts.push(attempt);
     if (passed) markPassed(route.i);
     save();
-    if (passed) say(t('voicePassed'));
+    if (!isFile) say(coach.onAttemptEnd(result).text);
+    else if (passed) say(t('voicePassed'));
     go('result', { i: route.i, attemptId: attempt.id });
   }
 
@@ -251,7 +262,7 @@ export async function renderRecord() {
     await new Promise((res) => { $('#go').onclick = res; });
     if (session.stopped) return;
     $('#go').classList.add('hidden');
-    session.frames = []; session.snaps = []; if (duo) session.front = [];
+    session.frames = []; session.snaps = []; coach.reset(); if (duo) session.front = [];
     session.recording = true;
     if ($('#recVideo')?.checked) startRecorder(session);
     $('#recVideo')?.closest('label')?.classList.add('hidden');
@@ -333,7 +344,7 @@ export async function renderRecord() {
       c.textContent = n; beep(660); await new Promise((r) => setTimeout(r, 1000));
     }
     c.classList.add('hidden'); beep(1100, 0.3); say(t('voiceGo'));
-    t0 = performance.now(); session.frames = []; session.snaps = []; session.recording = true;
+    t0 = performance.now(); session.frames = []; session.snaps = []; coach.reset(); session.recording = true;
     if (duo) { session.front = []; send({ type: 'rec', on: true }); }
     if ($('#recVideo')?.checked) startRecorder(session);
     $('#recVideo')?.closest('label')?.classList.add('hidden');

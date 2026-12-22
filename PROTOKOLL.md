@@ -35,3 +35,9 @@ Gemacht: Der Coach öffnet mit `?lesson=<id>` direkt die passende Lektion, genau
 Geprüft: `npm test` 47 grün (neu: tests/deeplink.test.mjs); im Browser kickup, hs.press, unbekannte id und ohne Parameter getestet, keine Konsolenfehler (Subagent).
 Offen: Der Direktlink öffnet auch noch gesperrte Lektionen (bewusst, man kommt gezielt aus OpenGym+). „Als Training eintragen“ zurück nach OpenGym+ fehlt noch.
 Dateien: `_Projektakte/Software/deeplink.js` (neu), `app.js`, `tests/deeplink.test.mjs` (neu)
+
+## 2026-12-23 – Mehr Übungen für Linie & Balance, Figuren-Erkennung, Sprach-Coach
+Gemacht (Subagenten): 16 neue Lektionen aus dem Akro-Katalog und den Handstand-Quellen, nur Linie und Balance (keine Rollen): Linie (facedown, pikeTaps, wallface, wallTaps, wallShift), Balance (floatingToes), Figuren an der Wand und frei (Päckchen, Diamant, Straddle, Stag, gestreckt) und ein Formen-Flow. Neues Feld `shape` und `test.shapeSec` pro Lektion; Onboarding-Start per id. Neu `shapes.js` (erkennt die Figur aus Knie-/Hüftwinkel und Beinabstand) und `coach.js` (Sprachbefehle: „Langsamer, ruhiger“ bei hektischer Bewegung, Form-Ansage „Päckchen – halten“, Korrekturen, am Ende „Gut! Noch eine Runde“ oder „Pause, dann ruhiger“; höchstens ein Hinweis alle 3 s). Texte in `i18n/coach.js` (de, en). Formname wird live unten links angezeigt.
+Geprüft: `npm test` 60 grün; im Browser neue Lektionen, Direktlinks und Demo-Modus ohne Konsolenfehler (Subagent).
+Offen: Schwellen nur an künstlichen Posen getestet, mit echten Videos kalibrieren. In reiner Seitenansicht sind Straddle und Diamant schwer zu sehen (Frontkamera noch nicht genutzt). Neue Lektionen nur Deutsch/Englisch übersetzt. Formabschnitte noch nicht auf dem Ergebnis-Bildschirm. Rollen kommen später.
+Dateien: _Projektakte/Software/{lessons.js,shapes.js,coach.js,i18n/coach.js,i18n/de.js,ui/record.js,tests/*}
