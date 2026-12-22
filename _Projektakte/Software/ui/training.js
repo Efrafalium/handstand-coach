@@ -1,5 +1,6 @@
 // Monthly cycle screen + session runner with timer
 import { LESSONS } from '../lessons.js';
+import { entryForExercise, sketchUrl } from '../library.js';
 import { EXERCISES, WEEKS, cycleWeek, sessionFor, timerPhases } from '../plan.js';
 import { $, EN, S, T, app, esc, go, level, render, save, t, timers } from './core.js';
 import { say } from './record.js';
@@ -84,7 +85,7 @@ export function renderRun() {
     $('#toPlan').onclick = () => { S.plan.run = null; save(); go('plan'); };
     return;
   }
-  const b = ses.blocks[r.idx], ex = EXERCISES[b.id], tx = EXT(b.id), phases = timerPhases(ex.dose);
+  const b = ses.blocks[r.idx], ex = EXERCISES[b.id], tx = EXT(b.id), phases = timerPhases(ex.dose), sk = entryForExercise(b.id);
   const last = r.idx === ses.blocks.length - 1;
   app.innerHTML = `
     <button class="ghost" id="back">← ${esc(t('planEnd'))}</button>
@@ -92,6 +93,7 @@ export function renderRun() {
     <div class="bar" style="margin:6px 0 12px"><i style="width:${Math.round((r.idx / ses.blocks.length) * 100)}%;background:var(--accent)"></i></div>
     <h1>${esc(tx.name)}</h1>
     <span class="pill">${esc(doseText(ex.dose))}</span>
+    ${sk ? `<img src="${esc(sketchUrl(sk))}" alt="${esc(tx.name)}" class="sketch-big">` : ''}
     <p>${esc(tx.how)}</p>
     ${phases.length && !ex.camera ? `<div class="card" style="text-align:center">
       <div class="small muted" id="tlabel">${esc(t('timerReady'))}</div>

@@ -10,11 +10,13 @@ import { renderProgress } from './ui/progress.js';
 import { renderRecord, stopCamera } from './ui/record.js';
 import { renderResult } from './ui/result.js';
 import { renderSettings } from './ui/settings.js';
+import { renderEntry, renderLibrary } from './ui/library.js';
 import { renderPlan, renderRun } from './ui/training.js';
 
 /* ---------- start ---------- */
 Object.assign(screens, { onboard: renderOnboard, plan: renderPlan, run: renderRun, home: renderHome, lesson: renderLesson,
-  duo: renderDuo, record: renderRecord, result: renderResult, progress: renderProgress, settings: renderSettings });
+  duo: renderDuo, record: renderRecord, result: renderResult, progress: renderProgress, settings: renderSettings,
+  library: renderLibrary, entry: renderEntry });
 leaveHooks.push((from, to) => {
   if (from === 'record' && to !== 'record') stopCamera();
   if (from === 'duo') stopDuoCam();

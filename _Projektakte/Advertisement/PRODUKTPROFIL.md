@@ -25,12 +25,14 @@ Die App misst die wichtigsten Winkel und Abstände (Ellbogen, Schultern, Körper
 | Lektionen + Monats-Trainingsplan (Warm-up bis freie Haltezeit) | fertig |
 | Kamera-Analyse mit Punktwert und 3 Korrekturen (läuft auf dem Gerät) | fertig, Schwellenwerte noch nicht mit echten Videos kalibriert |
 | Aufgenommenes Training mit Skelett-Overlay, bleibt auf dem Gerät | fertig |
+| Übungskatalog: 105 Handstand-Übungen mit eigenen Skizzen, nach Bereichen (Balance, Ausdauer, Eingänge, Figuren, Linie, Press, Aufwärmen), gleich wie OpenHandstand | fertig; 72 neue Übungen nur Deutsch/Englisch |
 | 8 Sprachen (DE, EN, FR, ES, PT, JA, ZH, UK) | fertig |
 | Demo-Modus ohne Kamera | fertig |
 | Zwei-Kamera-Modus (Seite + Front, 90°) | gebaut, noch nicht echt getestet – **nicht bewerben** |
 | iOS-App (Hülle, lädt Web-App lokal) | fertig im Repo, Wiedereinrichtung nötig nach 7 Tagen (kostenloser Apple-Account) |
 
 ## Was neu ist
+- Übungskatalog mit 105 Übungen und Strichskizzen zu jeder Übung (2026-12-23).
 - Zwei-Kamera-Modus ist gebaut, aber noch nicht erfolgreich getestet. Wird noch nicht beworben.
 
 ## Beweise
@@ -68,3 +70,4 @@ Noch offen.
 |---|---|---|
 | 2026-12-14 | Werbung allgemein angelegt, Produktprofil für Handstand Coach erstellt | 3 Instagram-Posts + 1 Newsletter vorbereiten, nur getestete Funktionen bewerben (kein Zwei-Kamera-Modus) |
 | 2026-12-18 | Erster echter Werbe-Lauf: echte Screenshots aus der Demo, Texte auf Phase 1 „Tester gesucht“ umgestellt. Die Entwürfe vom 14.12. liegen in `Ausgaben/ersetzt/`. | Die Analyse wird nur als Prototyp zum Mittesten beworben, nicht als fertige Bewertung, weil sie noch nicht kalibriert ist. Ein Aufruf pro Post: Link in Bio. |
+| 2026-12-23 | Übungskatalog mit 105 Übungen und eigenen Skizzen | Kann beworben werden (getestet); neue Übungen nur DE/EN übersetzt |
