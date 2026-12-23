@@ -47,3 +47,8 @@ Gemacht (Subagenten): Der Nutzer wollte die Skizzen auch hier und denselben Kata
 Geprüft: `npm test` 64/64; im Browser (Subagent) DE und EN, Desktop und Handy: alle 105 Bilder laden, Details, Lektions-Knopf, Training mit Skizze, keine Konsolenfehler.
 Offen: Die 72 neuen Übungen haben nur Deutsch und Englisch (andere Sprachen zeigen Englisch). Zurück-Knopf der Lektion heißt „Lektionen“, auch wenn man aus dem Katalog kommt. Nach Ja des Nutzers ins öffentliche Repo gepusht.
 Dateien: _Projektakte/Software/{scripts/sync-catalog.mjs,catalog.js,library.js,ui/library.js,sketches/,app.js,ui/home.js,ui/training.js,index.html,package.json,i18n/*.js,tests/library.test.mjs}, _Projektakte/Advertisement/PRODUKTPROFIL.md
+
+## 2026-12-23 – Werbung: Kunden-Perspektiven und Post 04 in drei Varianten
+Gemacht: Testlauf des Werbe-Werkzeugs. `PERSPEKTIVEN.md` angelegt (`wand-einsteiger`, `calisthenics`, `yoga`, alle Annahme mit Beleg aus dem Profil). `PRODUKTPROFIL.md` nachgezogen: 16 neue Lektionen; Figuren-Erkennung und Sprach-Coach als „nicht bewerben“ (nur künstliche Posen getestet). Post 04 „Übungskatalog“ in drei Varianten (`post-04-<perspektive>`) mit zwei echten Screenshots aus der App (Katalog-Liste, Skizze Floating Toes). Posts 01–03 zählen als Perspektive `alle`. `KOMMENTARE.csv` auf neues Format, `REICHWEITE.csv` neu.
+Offen: Freigabe von Post 04; Instagram-Konto; nach dem Posten Zahlen je Post-ID in `REICHWEITE.csv`.
+Dateien: `_Projektakte/Advertisement/{PERSPEKTIVEN,PRODUKTPROFIL}.md`, `Ausgaben/2026-12-23_instagram_04_uebungskatalog.md`, `Ausgaben/bilder/2026-12-23_0{6,7}_*.jpg`, `Advertisement-Statistics/{KOMMENTARE,REICHWEITE}.csv`
