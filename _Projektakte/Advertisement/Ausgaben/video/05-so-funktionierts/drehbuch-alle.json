@@ -1,0 +1,101 @@
+{
+ "farben": {
+  "akzent": "#e8590c",
+  "hintergrund": "#f5f1eb",
+  "text": "#1d1a17"
+ },
+ "aufnahme": "aufnahme.mp4",
+ "bildschirm": {
+  "w": 1080,
+  "h": 1920
+ },
+ "szenen": [
+  {
+   "von": 1.5,
+   "bis": 3.7,
+   "schritt": "1 · Lektion wählen",
+   "titel": "Ein Plan – von der Wand bis zum freien Stand"
+  },
+  {
+   "von": 8.0,
+   "bis": 15.0,
+   "schritt": "2 · Filmen",
+   "titel": "Die App erkennt deinen Körper",
+   "text": "Die Auswertung läuft auf dem Handy. Kein Upload.",
+   "zoom": {
+    "x": 40,
+    "y": 272,
+    "w": 1000,
+    "h": 562,
+    "faktor": 2.0
+   },
+   "hinweis": "Demo · simulierte Person"
+  },
+  {
+   "von": 18.7,
+   "bis": 22.5,
+   "schritt": "3 · Ergebnis",
+   "titel": "Punktwert und die drei wichtigsten Korrekturen",
+   "hinweis": "Demo · simulierte Person"
+  },
+  {
+   "von": 22.6,
+   "bis": 26.3,
+   "schritt": "4 · Üben",
+   "titel": "Zu jedem Fehler die passende Übung"
+  },
+  {
+   "von": 27.8,
+   "bis": 30.6,
+   "schritt": "+ Katalog",
+   "titel": "105 Übungen, jede mit Skizze"
+  }
+ ],
+ "schluss": {
+  "titel": "Handstand Coach",
+  "text": "Prototyp · kostenlos im Browser · ohne Konto",
+  "aufruf": "Jetzt mittesten",
+  "link": "efrafalium.github.io/handstand-coach",
+  "dauer": 3
+ },
+ "id": "video-05-alle",
+ "einstieg": {
+  "zeilen": [
+   "Du siehst deinen Fehler nicht?",
+   "Dein Handy schon."
+  ],
+  "dauer": 2.6,
+  "clip": {
+   "von": 9.0
+  }
+ },
+ "erklaerbild": {
+  "titel": "Filmen. Fehler sehen. Gezielt üben.",
+  "untertitel": "So funktioniert Handstand Coach – mit der Handykamera.",
+  "fuss": "Prototyp · kostenlos im Browser · Bilder: Demo, simulierte Person",
+  "schritte": [
+   {
+    "sek": 11.0,
+    "titel": "Filmen",
+    "text": "Die App erkennt deinen Körper – auf dem Handy, ohne Upload.",
+    "zoom": {
+     "x": 40,
+     "y": 272,
+     "w": 1000,
+     "h": 562,
+     "faktor": 1.9
+    }
+   },
+   {
+    "sek": 19.6,
+    "titel": "Ergebnis",
+    "text": "Punktwert und die drei wichtigsten Korrekturen."
+   },
+   {
+    "sek": 24.0,
+    "titel": "Üben",
+    "text": "Zu jedem Fehler die passende Übung."
+   }
+  ]
+ }
+}

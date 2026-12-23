@@ -52,3 +52,8 @@ Dateien: _Projektakte/Software/{scripts/sync-catalog.mjs,catalog.js,library.js,u
 Gemacht: Testlauf des Werbe-Werkzeugs. `PERSPEKTIVEN.md` angelegt (`wand-einsteiger`, `calisthenics`, `yoga`, alle Annahme mit Beleg aus dem Profil). `PRODUKTPROFIL.md` nachgezogen: 16 neue Lektionen; Figuren-Erkennung und Sprach-Coach als „nicht bewerben“ (nur künstliche Posen getestet). Post 04 „Übungskatalog“ in drei Varianten (`post-04-<perspektive>`) mit zwei echten Screenshots aus der App (Katalog-Liste, Skizze Floating Toes). Posts 01–03 zählen als Perspektive `alle`. `KOMMENTARE.csv` auf neues Format, `REICHWEITE.csv` neu.
 Offen: Freigabe von Post 04; Instagram-Konto; nach dem Posten Zahlen je Post-ID in `REICHWEITE.csv`.
 Dateien: `_Projektakte/Advertisement/{PERSPEKTIVEN,PRODUKTPROFIL}.md`, `Ausgaben/2026-12-23_instagram_04_uebungskatalog.md`, `Ausgaben/bilder/2026-12-23_0{6,7}_*.jpg`, `Advertisement-Statistics/{KOMMENTARE,REICHWEITE}.csv`
+
+## 2026-12-23 – Video-Ad „So funktioniert's“ in vier Fassungen + Erklärbild
+Gemacht: Echte App im Demo-Modus automatisch aufgenommen (`Ausgaben/video/05-so-funktionierts/aufnahme.cjs`), daraus mit dem Video-Baukasten des Werbe-Werkzeugs vier 25-s-Reels (alle, `wand-einsteiger`, `calisthenics`, `yoga`) und ein Erklärbild „Filmen. Fehler sehen. Gezielt üben.“ gerendert. Texte in `Ausgaben/2026-12-23_reel_05_so-funktionierts.md`. Zwei-Kamera-Karte nicht im Video.
+Offen: Freigabe; danach Zahlen je `reel-05-<perspektive>` in `REICHWEITE.csv`.
+Dateien: `_Projektakte/Advertisement/Ausgaben/video/05-so-funktionierts/*`, `Ausgaben/2026-12-23_reel_05_so-funktionierts.md`
