@@ -1,0 +1,110 @@
+{
+ "id": "video-06-alle",
+ "farben": {
+  "akzent": "#e8590c",
+  "hintergrund": "#f5f1eb",
+  "text": "#1d1a17"
+ },
+ "aufnahme": "aufnahme.mp4",
+ "bildschirm": {
+  "w": 1080,
+  "h": 1920
+ },
+ "einstieg": {
+  "zeilen": [
+   "Hohlkreuz? Schultern?",
+   "Du siehst es nicht."
+  ],
+  "dauer": 2.8,
+  "echt": {
+   "datei": "clips/E1-kippen.mp4",
+   "anweisung": "E1 · Kick-up an die Wand, Linie bricht ins Hohlkreuz, absteigen, kurz Kopf schütteln"
+  }
+ },
+ "szenen": [
+  {
+   "art": "echt",
+   "dauer": 2.6,
+   "von": 0,
+   "bis": 0,
+   "schritt": "1 · Hinstellen",
+   "titel": "Handy seitlich hinstellen",
+   "text": "Ganzer Körper im Bild.",
+   "clip": {
+    "datei": "clips/E2-handy-hinstellen.mp4",
+    "anweisung": "E2 · Nah: Hand stellt das Handy hochkant auf den Boden, tippt „Los geht’s“"
+   }
+  },
+  {
+   "art": "geteilt",
+   "dauer": 5.0,
+   "von": 0,
+   "bis": 0,
+   "schritt": "2 · Filmen",
+   "titel": "Die App erkennt deinen Körper",
+   "text": "Auswertung direkt auf dem Handy.",
+   "clip": {
+    "datei": "clips/E3-kickup-seitlich.mp4",
+    "anweisung": "E3 · Seitlich, ganzer Körper: Kick-up, Brust zur Wand, 3–5 s halten"
+   },
+   "schirm": {
+    "datei": "clips/S1-bildschirm-analyse.mp4",
+    "anweisung": "S1 · Bildschirmaufnahme vom analysierenden Handy beim selben Versuch"
+   },
+   "hinweis": "Prototyp – Bewertung noch nicht kalibriert"
+  },
+  {
+   "art": "geteilt",
+   "dauer": 4.0,
+   "von": 0,
+   "bis": 0,
+   "schritt": "3 · Ergebnis",
+   "titel": "Punktwert und drei Korrekturen",
+   "clip": {
+    "datei": "clips/E4-blick-aufs-handy.mp4",
+    "anweisung": "E4 · Über die Schulter: Person schaut aufs Handy mit dem Ergebnis"
+   },
+   "schirm": {
+    "datei": "clips/S2-bildschirm-ergebnis.mp4",
+    "anweisung": "S2 · Bildschirmaufnahme: Ergebnis, langsam bis zur ersten Korrektur scrollen"
+   }
+  },
+  {
+   "art": "echt",
+   "dauer": 3.5,
+   "von": 0,
+   "bis": 0,
+   "schritt": "4 · Üben",
+   "titel": "Die passende Übung dazu",
+   "text": "z. B. Hohlkörper an der Wand.",
+   "clip": {
+    "datei": "clips/E5-uebung.mp4",
+    "anweisung": "E5 · Seitlich: Person macht die Übung aus der ersten Korrektur"
+   }
+  },
+  {
+   "von": 27.8,
+   "bis": 30.4,
+   "schritt": "+ Katalog",
+   "titel": "105 Übungen, jede mit Skizze"
+  },
+  {
+   "art": "echt",
+   "dauer": 2.5,
+   "von": 0,
+   "bis": 0,
+   "titel": "Dranbleiben.",
+   "clip": {
+    "datei": "clips/E6-abschluss.mp4",
+    "anweisung": "E6 · Person hält ruhig, steigt kontrolliert ab, nickt kurz in die Kamera"
+   }
+  }
+ ],
+ "schluss": {
+  "titel": "Handstand Coach",
+  "text": "Prototyp · kostenlos im Browser · ohne Konto",
+  "aufruf": "Jetzt mittesten",
+  "link": "efrafalium.github.io/handstand-coach",
+  "dauer": 3
+ }
+}

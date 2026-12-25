@@ -57,3 +57,8 @@ Dateien: `_Projektakte/Advertisement/{PERSPEKTIVEN,PRODUKTPROFIL}.md`, `Ausgaben
 Gemacht: Echte App im Demo-Modus automatisch aufgenommen (`Ausgaben/video/05-so-funktionierts/aufnahme.cjs`), daraus mit dem Video-Baukasten des Werbe-Werkzeugs vier 25-s-Reels (alle, `wand-einsteiger`, `calisthenics`, `yoga`) und ein Erklärbild „Filmen. Fehler sehen. Gezielt üben.“ gerendert. Texte in `Ausgaben/2026-12-23_reel_05_so-funktionierts.md`. Zwei-Kamera-Karte nicht im Video.
 Offen: Freigabe; danach Zahlen je `reel-05-<perspektive>` in `REICHWEITE.csv`.
 Dateien: `_Projektakte/Advertisement/Ausgaben/video/05-so-funktionierts/*`, `Ausgaben/2026-12-23_reel_05_so-funktionierts.md`
+
+## 2026-12-25 – Drehplan für Video 06 „Echt + App“
+Gemacht: `Ausgaben/video/06-echt-und-app/DREHPLAN.md` mit 6 Einstellungen (E1–E6) und 2 Bildschirmaufnahmen (S1/S2): Handlung, Kamera, Bildaufbau, Technik, Ehrlichkeit (echte Analyse desselben Versuchs, kein Demo-Skelett zu echter Person), Einwilligung. Drehbuch `drehbuch-alle.json` und Vorschau `vorschau-06-alle.mp4` mit Platzhaltern an den Stellen der Clips.
+Offen: Clips filmen und in `clips/` legen, dann rendern; Fassungen je Perspektive.
+Dateien: `_Projektakte/Advertisement/Ausgaben/video/06-echt-und-app/*`
